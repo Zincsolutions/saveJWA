@@ -492,7 +492,33 @@ const xUrl = `https://x.com/${xHandle}`;
     });
 
     // Comment feed
-    type Comment = { id: number; name: string; city: string | null; body: string; created_at: string };
+    type Comment = { id: number; name: string; city: string | null; body: string; likes?: number; created_at: string };
+    // Which comments this device liked (for the button state only; the server enforces one like per device).
+    const likedKey = "jwa-liked";
+    const liked = new Set<number>((() => { try { return JSON.parse(localStorage.getItem(likedKey) || "[]"); } catch { return []; } })());
+    const saveLiked = () => { try { localStorage.setItem(likedKey, JSON.stringify([...liked].slice(-500))); } catch {} };
+    const likeBtn = (c: Comment) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "like";
+      let n = Math.max(c.likes ?? 0, liked.has(c.id) ? 1 : 0); // feed is cached ~15s, so never show 0 on a liked comment
+      const paint = () => {
+        const on = liked.has(c.id);
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+        b.textContent = `${on ? "♥" : "♡"} ${on ? "Liked" : "Like"}${n ? ` · ${n.toLocaleString()}` : ""}`;
+      };
+      paint();
+      b.addEventListener("click", async () => {
+        if (liked.has(c.id)) return;
+        liked.add(c.id); n += 1; paint(); saveLiked(); b.disabled = true;
+        try {
+          const r = await fetch("/api/like", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) { n = j.likes ?? n; track("comment_liked"); }
+          else { liked.delete(c.id); n -= 1; saveLiked(); b.title = j.error || "Couldn't save your like. Try again."; }
+        } catch { liked.delete(c.id); n -= 1; saveLiked(); }
+        paint(); b.disabled = false;
+      });
+      return b;
+    };
     const feed = document.getElementById("feed")!;
     const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     const render = (items: Comment[]) => {
@@ -509,7 +535,7 @@ const xUrl = `https://x.com/${xHandle}`;
         const tm = document.createElement("time"); tm.dateTime = c.created_at; tm.textContent = fmt(c.created_at);
         h.append(who, tm);
         const p = document.createElement("p"); p.textContent = c.body;
-        li.append(h, p); feed.append(li);
+        li.append(h, p, likeBtn(c)); feed.append(li);
       }
     };
     const load = async () => {

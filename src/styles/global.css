@@ -485,3 +485,8 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .alt{border-block:1px solid #EFE6D3}
 .neighbor .postcard{box-shadow:6px 6px 0 #003049}
 @media (min-width:1000px){.hero-media{overflow:hidden}.hero-media::after{background:linear-gradient(90deg,rgba(0,48,73,.95) 0%,rgba(0,48,73,.78) 30%,rgba(0,48,73,.35) 48%,rgba(0,48,73,.2) 58%,rgba(0,48,73,.75) 100%),linear-gradient(0deg,rgba(0,48,73,.6) 0%,transparent 30%)}}
+
+/* Comment likes */
+.post .like{margin-top:8px;display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border:1px solid #D5DCE2;border-radius:999px;background:#fff;color:#4A4A4A;font:600 13px/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.post .like:hover{border-color:#A61926;color:#A61926}
+.post .like.on{background:#FBEFF0;border-color:#E3A9AE;color:#A61926;cursor:default}

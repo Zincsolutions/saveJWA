@@ -7,7 +7,7 @@ export const prerender = false;
 
 export const GET: APIRoute = async () => {
   const comments = await cached("comments", 15, async () => (await cfEnv.DB.prepare(
-    "SELECT id, name, city, body, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 100",
+    "SELECT id, name, city, body, likes, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 100",
   ).all()).results);
   return json({ comments });
 };

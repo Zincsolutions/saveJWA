@@ -71,7 +71,7 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
           <li>One vote per device. No email is required to vote.</li>
           <li>Voters enter a ZIP code so Orange County residents can be shown separately.</li>
           <li>Sudden bursts of votes, votes from outside the U.S., and votes from data centers or VPNs are held for review before they count. The same rules apply to both sides.</li>
-          <li>Results update about every 30 seconds.</li>
+          <li>Results refresh about once a minute.</li>
         </ul>
       </div>
     </div></section>
@@ -130,6 +130,6 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
     let ticks = 0;
     const load = async () => { try { const r = await fetch("/api/results"); if (r.ok) render(await r.json()); } catch {} };
     load();
-    const iv = setInterval(() => { if (++ticks > 20) return clearInterval(iv); if (!document.hidden) load(); }, 30000);
+    const iv = setInterval(() => { if (++ticks > 10) return clearInterval(iv); if (!document.hidden) load(); }, 60000);
   </script>
 </Base>

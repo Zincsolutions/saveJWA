@@ -130,7 +130,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <p class="status" id="post-status" aria-live="polite">Keep it civil. Comments with profanity, personal info or threats are held for review.</p>
         </form>
         <div>
-          <ul class="feed" id="feed" aria-live="polite"><li class="post"><p>Loading comments…</p></li></ul>
+          <ul class="feed" id="feed" aria-live="polite"><li class="post loading"><p>Loading comments…</p></li></ul>
         </div>
       </div>
     </div></section>
@@ -398,7 +398,7 @@ const xUrl = `https://x.com/${xHandle}`;
           if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!";
           return;
         }
-        vs.textContent = j.error || "Something went wrong. Please try again.";
+        vs.textContent = j.error || (r.status >= 500 || r.status === 429 ? "The site is very busy right now. Please try again in a few minutes." : "Something went wrong. Please try again.");
         tsReset("ts");
       } catch { vs.textContent = "Couldn't reach the server. Please try again."; }
       finally { btn.disabled = false; }
@@ -429,7 +429,7 @@ const xUrl = `https://x.com/${xHandle}`;
     });
 
     loadPoll();
-    let pollTicks = 0; const pollTimer = setInterval(() => { if (document.hidden) return; if (++pollTicks > 10) return clearInterval(pollTimer); loadPoll(); }, 60000);
+    let pollTicks = 0; const pollTimer = setInterval(() => { if (document.hidden || !mine) return; if (++pollTicks > 5) return clearInterval(pollTimer); loadPoll(); }, 60000);
 
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;
@@ -480,11 +480,12 @@ const xUrl = `https://x.com/${xHandle}`;
         if (!r.ok) throw new Error(String(r.status));
         render((await r.json()).comments);
       } catch {
-        feed.innerHTML = '<li class="post"><p>Comments could not load right now. Try again in a minute.</p></li>';
+        if (feed.children.length && !feed.querySelector(".loading")) return; // keep what's already shown
+        feed.innerHTML = '<li class="post"><p>Comments are busy loading right now. Try again in a minute.</p></li>';
       }
     };
     load();
-    let feedTicks = 0; const feedTimer = setInterval(() => { if (document.hidden) return; if (++feedTicks > 10) return clearInterval(feedTimer); load(); }, 60000);
+    let feedTicks = 0; const feedTimer = setInterval(() => { if (document.hidden) return; if (++feedTicks > 5) return clearInterval(feedTimer); load(); }, 120000);
 
     const form = document.getElementById("post-form") as HTMLFormElement;
     const ps = document.getElementById("post-status")!;

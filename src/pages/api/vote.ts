@@ -6,7 +6,7 @@ const COOKIE = "jwa_voter";
 
 async function totals() {
   const { results } = await cfEnv.DB.prepare(
-    "SELECT choice, is_oc, COUNT(*) AS n FROM votes WHERE status = 'counted' GROUP BY choice, is_oc",
+    "SELECT choice, is_oc, SUM(n) AS n FROM vote_daily GROUP BY choice, is_oc",
   ).all<{ choice: string; is_oc: number; n: number }>();
   const t = { all: { keep: 0, change: 0 }, oc: { keep: 0, change: 0 } };
   for (const r of results) {

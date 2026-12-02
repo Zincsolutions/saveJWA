@@ -13,9 +13,9 @@ const xUrl = `https://x.com/${xHandle}`;
 ---
 <Base faqs={faqs}>
   <div class="bar"><div class="wrap">
-    <a class="brand" href="#top" aria-label="Save JWA, back to top"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
+    <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
-    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="#history">History</a><a href="#faq">Q&amp;A</a></nav>
+    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="/results">Results</a><a href="#history">History</a><a href="#faq">Q&amp;A</a></nav>
   </div></div>
 
   <header class="hero" id="top">
@@ -52,8 +52,21 @@ const xUrl = `https://x.com/${xHandle}`;
         <div id="ts"></div>
         <p class="status" id="vote-status" aria-live="polite"></p>
       </form>
+      <p class="voted-msg" id="voted-msg" hidden>Your vote is counted. Thank you!</p>
+      <div class="results" id="results" aria-live="polite">
+        <div class="res-top"><p class="res-title">Live results</p><a class="res-more" href="/results">Full results &rarr;</a></div>
+        <div class="res" data-group="oc">
+          <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+        </div>
+        <div class="res" data-group="all">
+          <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+        </div>
+      </div>
       <div class="voted" id="voted" hidden>
-        <p class="voted-msg" id="voted-msg">Your vote is counted. Thank you!</p>
         <p class="ladder-intro">Want to do more? Pick any. Each one takes a minute.</p>
         <ol class="ladder">
           <li class="rung">
@@ -90,19 +103,7 @@ const xUrl = `https://x.com/${xHandle}`;
             <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
           </li>
         </ol>
-      </div>
-      <div class="results" id="results" aria-live="polite">
-        <p class="res-title">Live results</p>
-        <div class="res" data-group="oc">
-          <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-        </div>
-        <div class="res" data-group="all">
-          <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-        </div>
+        <p class="hub-out"><a href="#decision">Keep reading: how it happened &darr;</a></p>
       </div>
       <p class="poll-note">Unofficial citizens' poll · one vote per device · suspicious bursts are held for review</p>
     </div>
@@ -359,7 +360,7 @@ const xUrl = `https://x.com/${xHandle}`;
     }));
     document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
     const showVoted = (m: string) => {
-      mine = m; step1.hidden = true; vf.hidden = true; voted.hidden = false;
+      mine = m; step1.hidden = true; vf.hidden = true; voted.hidden = false; votedMsg.hidden = false;
       votedMsg.textContent = m === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
       document.getElementById("share-rung")!.hidden = m !== "keep";
     };

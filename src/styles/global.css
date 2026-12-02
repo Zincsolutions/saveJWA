@@ -396,3 +396,52 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .res-pct{font:400 1.05rem/1 var(--f-display);text-align:right}
 .res-row.yes .res-pct{color:#780000}
 .res-row.no .res-pct{color:#2E5A78}
+
+/* After voting: results first, then the do-more menu, with a way out */
+.res-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.res-more{font:700 13px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:#780000}
+.voted{margin-top:18px;padding-top:16px;border-top:2px solid #0B2231}
+.hub-out{margin:14px 0 0;text-align:center;font:700 14px/1.3 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+.hub-out a{color:#003049}
+
+/* Results page */
+.r-hero{background:#003049;color:var(--on-dark);text-align:center}
+.r-hero .wrap{padding-block:28px 40px}
+.r-hero h1{font:400 clamp(2rem,5vw,3.4rem)/1.05 var(--f-display);margin:6px 0 12px;color:#FDF0D5}
+.r-lede{margin:0 auto;max-width:44ch;color:#B9CCD9;font-size:1.1rem}
+.r-back{display:inline-block;margin-bottom:18px;color:#FDF0D5;font:700 14px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:2px solid #669BBC;padding-bottom:3px}
+.rpage .r-card{background:#FCF6EA;color:#0B2231;border:2px solid #0B2231;box-shadow:6px 6px 0 #780000;padding:22px;margin:0 auto 26px;max-width:900px}
+.r-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.r-head h2{font:400 1.4rem/1.1 var(--f-display);margin:0;color:#003049;text-align:left}
+.r-n{font:400 13px/1.2 var(--f-mono);color:#3E5666;white-space:nowrap}
+.r-row{display:grid;grid-template-columns:11em 1fr 4em;grid-template-areas:"lbl track pct" ". cnt .";align-items:center;gap:4px 12px;margin-top:12px}
+.r-lbl{grid-area:lbl;font:700 15px/1.2 var(--f-head);letter-spacing:.06em;text-transform:uppercase}
+.r-track{grid-area:track;height:34px;background:#EFE6D3;border:2px solid #0B2231;overflow:hidden}
+.r-fill{display:block;height:100%;width:0;transition:width .7s ease}
+.r-row.yes .r-fill{background:#780000}.r-row.no .r-fill{background:#669BBC}
+.r-pct{grid-area:pct;font:400 1.5rem/1 var(--f-display);text-align:right}
+.r-row.yes .r-pct{color:#780000}.r-row.no .r-pct{color:#2E5A78}
+.r-cnt{grid-area:cnt;font:400 12px/1 var(--f-mono);color:#3E5666}
+.r-split{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;max-width:900px;margin:0 auto}
+.r-split .r-card{width:100%}
+.r-split .r-row{grid-template-columns:7.5em 1fr 3.4em}
+.r-split .r-track{height:26px}.r-split .r-pct{font-size:1.2rem}
+.r-note{margin:12px 0 0;font-size:.9rem;color:#3E5666}
+.r-days{display:flex;align-items:flex-end;gap:6px;height:220px;overflow-x:auto;padding-top:18px;border-bottom:2px solid #0B2231}
+.r-day{flex:1 0 28px;max-width:64px;display:flex;flex-direction:column;align-items:center;height:100%}
+.r-stack{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.r-stack .k{background:#780000;display:block}.r-stack .c{background:#669BBC;display:block}
+.r-dlbl{font:400 11px/1 var(--f-mono);color:#3E5666;padding:6px 0 4px}
+.r-dtot{font:700 11px/1 var(--f-head);color:#0B2231;padding-bottom:3px}
+.r-empty{align-self:center;margin:auto;color:#3E5666}
+.r-key{display:flex;gap:18px;margin-top:10px;font:700 13px/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase}
+.r-key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.r-key .k::before{background:#780000}.r-key .c::before{background:#669BBC}
+.r-updated{text-align:center;font:400 13px/1.4 var(--f-mono);color:var(--ink-soft);margin:0 0 18px}
+.r-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 auto 30px}
+.r-how h2{font:400 1.4rem/1.1 var(--f-display);margin:0 0 14px;color:#003049;text-align:left}
+@media (max-width:760px){
+  .r-split{grid-template-columns:1fr}
+  .r-row,.r-split .r-row{grid-template-columns:1fr 3.6em;grid-template-areas:"lbl pct" "track track" "cnt cnt"}
+  .rpage .r-card{padding:18px 16px;box-shadow:4px 4px 0 #780000}
+}

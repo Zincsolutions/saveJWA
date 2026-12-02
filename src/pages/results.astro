@@ -1,0 +1,132 @@
+---
+import Base from "../layouts/Base.astro";
+import { xHandle } from "../data/site";
+const xUrl = `https://x.com/${xHandle}`;
+const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange County never got a vote on taking John Wayne's name off our airport. So we're voting now. See the live results:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/results")}&via=${xHandle}`;
+---
+<Base
+  title="John Wayne Airport Name Poll: Live Results | Save John Wayne Airport"
+  description="Live results of the residents' poll on keeping the name John Wayne Airport, after the Orange County Board's 3–2 vote to rename it. See how Orange County residents are voting."
+>
+  <div class="bar"><div class="wrap">
+    <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav id="site-nav"><a href="/#poll">Vote</a><a href="/#voices">Voices</a><a href="/#act">Write the Board</a><a href="/#decision">How They Voted</a><a href="/results">Results</a><a href="/#faq">Q&amp;A</a></nav>
+  </div></div>
+
+  <main class="rpage">
+    <header class="r-hero"><div class="wrap">
+      <a class="r-back" href="/">&larr; Back to the homepage</a>
+      <p class="eyebrow">The residents' poll · Live results</p>
+      <h1>Should it stay John Wayne Airport?</h1>
+      <p class="r-lede">Three supervisors decided for all of Orange County. Here's what the people say.</p>
+    </div></header>
+
+    <section><div class="wrap">
+      <div class="r-card" id="r-main">
+        <div class="r-head"><h2>All votes</h2><span class="r-n" data-n="all">0 votes</span></div>
+        <div class="r-big" data-g="all">
+          <div class="r-row yes"><span class="r-lbl">Yes, keep John Wayne</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+          <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+        </div>
+      </div>
+
+      <div class="r-split">
+        <div class="r-card">
+          <div class="r-head"><h2>Orange County residents</h2><span class="r-n" data-n="oc">0 votes</span></div>
+          <div class="r-big" data-g="oc">
+            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+          </div>
+          <p class="r-note">Voters who entered an Orange County ZIP code.</p>
+        </div>
+        <div class="r-card">
+          <div class="r-head"><h2>Outside Orange County</h2><span class="r-n" data-n="outside">0 votes</span></div>
+          <div class="r-big" data-g="outside">
+            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+          </div>
+          <p class="r-note">Travelers, former residents and other supporters.</p>
+        </div>
+      </div>
+
+      <div class="r-card">
+        <div class="r-head"><h2>Votes by day</h2><span class="r-n">Last 30 days</span></div>
+        <div class="r-days" id="r-days"><p class="r-empty">The daily chart fills in as votes come in.</p></div>
+        <div class="r-key"><span class="k">Yes, keep it</span><span class="c">No, change it</span></div>
+      </div>
+
+      <p class="r-updated" id="r-updated" aria-live="polite"></p>
+
+      <div class="r-actions">
+        <a class="btn btn-red" href="/#poll">Cast your vote</a>
+        <a class="btn btn-outline" href="/#act">Tell the Board</a>
+        <a class="btn btn-outline" href={shareUrl} target="_blank" rel="noopener">Share on X</a>
+      </div>
+
+      <div class="r-card r-how">
+        <h2>How this poll works</h2>
+        <ul class="facts">
+          <li>It's an unofficial citizens' poll. The County never put the renaming to a public vote, so we did.</li>
+          <li>One vote per device. No email is required to vote.</li>
+          <li>Voters enter a ZIP code so Orange County residents can be shown separately.</li>
+          <li>Sudden bursts of votes, votes from outside the U.S., and votes from data centers or VPNs are held for review before they count. The same rules apply to both sides.</li>
+          <li>Results update about every 30 seconds.</li>
+        </ul>
+      </div>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap">
+    <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
+    <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
+    <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
+  </div></footer>
+
+  <script>
+    const menuBtn = document.getElementById("menu-btn")!;
+    const nav = document.getElementById("site-nav")!;
+    const setMenu = (open: boolean) => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+    type Tot = { keep: number; change: number };
+    type Res = { totals: { all: Tot; oc: Tot; outside: Tot }; daily: { day: string; keep: number; change: number }[]; updated: string };
+    const fmt = (n: number) => n.toLocaleString();
+    const render = (j: Res) => {
+      for (const g of ["all", "oc", "outside"] as const) {
+        const { keep, change } = j.totals[g]; const n = keep + change;
+        const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
+        document.querySelector(`[data-n="${g}"]`)!.textContent = `${fmt(n)} vote${n === 1 ? "" : "s"}`;
+        const box = document.querySelector(`[data-g="${g}"]`)!;
+        for (const [cls, pct, cnt] of [["yes", kp, keep], ["no", cp, change]] as const) {
+          const row = box.querySelector(`.r-row.${cls}`)!;
+          (row.querySelector(".r-fill") as HTMLElement).style.width = `${pct}%`;
+          row.querySelector(".r-pct")!.textContent = `${pct}%`;
+          row.querySelector(".r-cnt")!.textContent = `${fmt(cnt)} vote${cnt === 1 ? "" : "s"}`;
+        }
+      }
+      const days = document.getElementById("r-days")!;
+      if (j.daily.length) {
+        const max = Math.max(...j.daily.map((d) => d.keep + d.change), 1);
+        days.replaceChildren(...j.daily.map((d) => {
+          const col = document.createElement("div"); col.className = "r-day";
+          const stack = document.createElement("div"); stack.className = "r-stack";
+          stack.title = `${d.day}: ${d.keep} yes, ${d.change} no`;
+          const k = document.createElement("span"); k.className = "k"; k.style.height = `${(d.keep / max) * 100}%`;
+          const c = document.createElement("span"); c.className = "c"; c.style.height = `${(d.change / max) * 100}%`;
+          stack.append(c, k);
+          const lbl = document.createElement("span"); lbl.className = "r-dlbl";
+          const [, m, dd] = d.day.split("-"); lbl.textContent = `${+m}/${+dd}`;
+          const tot = document.createElement("span"); tot.className = "r-dtot"; tot.textContent = fmt(d.keep + d.change);
+          col.append(tot, stack, lbl); return col;
+        }));
+      }
+      document.getElementById("r-updated")!.textContent = `Updated ${new Date(j.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Counted votes only.`;
+    };
+    let ticks = 0;
+    const load = async () => { try { const r = await fetch("/api/results"); if (r.ok) render(await r.json()); } catch {} };
+    load();
+    const iv = setInterval(() => { if (++ticks > 20) return clearInterval(iv); if (!document.hidden) load(); }, 30000);
+  </script>
+</Base>

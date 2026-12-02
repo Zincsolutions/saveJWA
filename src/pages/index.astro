@@ -70,7 +70,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a>
         </div>
       </div>
-      <p class="poll-note">Unofficial citizens' poll · one vote per device · updates live</p>
+      <p class="poll-note">Unofficial citizens' poll · one vote per device · suspicious bursts are held for review before they count</p>
     </div>
   </div>
   </header>
@@ -89,6 +89,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
           <label for="p-text">Comment</label>
           <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I grew up on the harbor and waved at the Duke every summer…"></textarea>
+          <div id="ts-c"></div>
           <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
           <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
           <p class="status" id="post-status" aria-live="polite">Comments are reviewed before they appear. Keep it civil.</p>
@@ -253,6 +254,24 @@ const xUrl = `https://x.com/${xHandle}`;
     nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+    // Invisible bot check (Cloudflare Turnstile), active once a site key is configured
+    const ts: { key: string | null; tokens: Record<string, string>; ids: Record<string, string>; loading: boolean } = { key: null, tokens: {}, ids: {}, loading: false };
+    const tsStart = (key: string | null) => {
+      if (!key || ts.loading) return;
+      ts.key = key; ts.loading = true; const w = window as any;
+      w.onTs = () => {
+        for (const slot of ["ts", "ts-c"]) {
+          if (!document.getElementById(slot)) continue;
+          ts.ids[slot] = w.turnstile.render("#" + slot, { sitekey: key, callback: (t: string) => { ts.tokens[slot] = t; }, "expired-callback": () => { ts.tokens[slot] = ""; } });
+        }
+      };
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit"; sc.async = true;
+      document.head.append(sc);
+    };
+    const tsToken = (slot: string) => ts.tokens[slot] || "";
+    const tsReset = (slot: string) => { const w = window as any; ts.tokens[slot] = ""; if (w.turnstile && ts.ids[slot]) w.turnstile.reset(ts.ids[slot]); };
+
     // Resident poll: live card with a trend chart
     type Tot = { keep: number; change: number };
     type Totals = { all: Tot; oc: Tot };
@@ -269,8 +288,6 @@ const xUrl = `https://x.com/${xHandle}`;
     let view: "all" | "oc" = "all";
     let mine: string | null = null;
     let choice = "";
-    let tsToken = "";
-    let tsLoaded = false;
     let pts: { t: number; p: number; n: number }[] = [];
     const pct = (t: Tot) => { const n = t.keep + t.change; return n ? Math.round((t.keep / n) * 100) : 0; };
 
@@ -372,13 +389,7 @@ const xUrl = `https://x.com/${xHandle}`;
         const j = await r.json();
         state = { totals: j.totals, history: j.history || [] };
         if (j.mine && !mine) showVoted(j.mine); else renderPoll();
-        if (!j.mine && j.turnstileSiteKey && !tsLoaded) {
-          tsLoaded = true; const w = window as any;
-          w.onTs = () => { w.turnstile.render("#ts", { sitekey: j.turnstileSiteKey, appearance: "interaction-only", callback: (t: string) => { tsToken = t; } }); };
-          const sc = document.createElement("script");
-          sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit"; sc.async = true;
-          document.head.append(sc);
-        }
+        tsStart(j.turnstileSiteKey);
       } catch {}
     };
     loadPoll();
@@ -393,7 +404,7 @@ const xUrl = `https://x.com/${xHandle}`;
       const btn = vf.querySelector<HTMLButtonElement>("button[type=submit]")!; btn.disabled = true;
       vs.textContent = "Counting your vote…";
       try {
-        const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ choice, zip, token: tsToken }) });
+        const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ choice, zip, token: tsToken("ts") }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok || r.status === 409) {
           vs.textContent = ""; await loadPoll(); showVoted(j.mine || choice);
@@ -401,6 +412,7 @@ const xUrl = `https://x.com/${xHandle}`;
           return;
         }
         vs.textContent = j.error || "Something went wrong. Please try again.";
+        tsReset("ts");
       } catch { vs.textContent = "Couldn't reach the server. Please try again."; }
       finally { btn.disabled = false; }
     });
@@ -468,7 +480,8 @@ const xUrl = `https://x.com/${xHandle}`;
       if (!data.name?.trim() || !data.body?.trim()) { ps.textContent = "Please add your name and a comment."; return; }
       const btn = form.querySelector("button")!; btn.disabled = true;
       try {
-        const r = await fetch("/api/comments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        const r = await fetch("/api/comments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, token: tsToken("ts-c") }) });
+        tsReset("ts-c");
         const j = await r.json().catch(() => ({}));
         if (!r.ok) { ps.textContent = j.error || "Something went wrong. Please try again."; return; }
         (form.elements.namedItem("body") as HTMLTextAreaElement).value = "";

@@ -3,8 +3,8 @@ import Base from "../layouts/Base.astro";
 ---
 <Base title="Comment Moderation · SaveJWA" noindex>
   <main><section><div class="wrap">
-    <h2>Comment Moderation</h2>
-    <p class="sub">Approve comments before they appear on the site</p>
+    <h2>Moderation</h2>
+    <p class="sub">Approve comments and review held votes</p>
     <form class="panel" id="login" style="max-width:520px;margin:0 auto 24px">
       <label for="tok">Admin token</label>
       <input id="tok" type="password" autocomplete="current-password" required />
@@ -16,6 +16,7 @@ import Base from "../layouts/Base.astro";
         <button class="small-btn" data-tab="pending" type="button">Pending</button>
         <button class="small-btn" data-tab="approved" type="button">Approved</button>
         <button class="small-btn" data-tab="rejected" type="button">Rejected</button>
+        <button class="small-btn" data-tab="votes" type="button">Held votes</button>
       </div>
       <p class="status" id="count" aria-live="polite"></p>
       <ul class="feed" id="list" style="max-height:none"></ul>
@@ -33,7 +34,36 @@ import Base from "../layouts/Base.astro";
     const api = (path: string, init: RequestInit = {}) =>
       fetch(path, { ...init, headers: { ...(init.headers || {}), authorization: `Bearer ${token}`, "content-type": "application/json" } });
 
+    async function loadVotes() {
+      const r = await api("/api/admin-votes");
+      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      loginForm.hidden = true; panel.hidden = false;
+      const { counts, groups } = await r.json();
+      const c: Record<string, { keep: number; change: number }> = { counted: { keep: 0, change: 0 }, held: { keep: 0, change: 0 }, rejected: { keep: 0, change: 0 } };
+      for (const x of counts) (c[x.status] ||= { keep: 0, change: 0 })[x.choice as "keep" | "change"] = x.n;
+      const line = (k: string) => `${c[k].keep + c[k].change} ${k} (${c[k].keep} keep / ${c[k].change} change)`;
+      count.textContent = `${line("counted")} · ${line("held")} · ${line("rejected")}`;
+      list.replaceChildren();
+      if (!groups.length) { const li = document.createElement("li"); li.className = "post"; li.textContent = "No votes are being held. Everything is counted."; list.append(li); return; }
+      for (const g of groups) {
+        const li = document.createElement("li"); li.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = `${g.reason} · ${g.n} vote${g.n === 1 ? "" : "s"}`;
+        const tm = document.createElement("time"); tm.textContent = `${new Date(g.first).toLocaleString()} – ${new Date(g.last).toLocaleTimeString()}`;
+        h.append(who, tm);
+        const p = document.createElement("p"); p.textContent = `${g.keep} keep · ${g.change} change · ${g.oc} with OC ZIP codes`;
+        const row = document.createElement("div"); row.className = "cta-row"; row.style.justifyContent = "flex-start"; row.style.marginTop = "10px";
+        for (const [action, label] of [["approve", "Count all"], ["reject", "Reject all"]]) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "small-btn"; b.textContent = label;
+          b.addEventListener("click", async () => { await api("/api/admin-votes", { method: "POST", body: JSON.stringify({ reason: g.reason, action }) }); loadVotes(); });
+          row.append(b);
+        }
+        li.append(h, p, row); list.append(li);
+      }
+    }
+
     async function load() {
+      if (tab === "votes") return loadVotes();
       const r = await api(`/api/admin?status=${tab}`);
       if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
       loginForm.hidden = true; panel.hidden = false;

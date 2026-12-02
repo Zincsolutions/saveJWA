@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, hashIp, clean } from "../../lib";
+import { verifyTurnstile, cfEnv, json, hashIp, clean } from "../../lib";
 
 export const prerender = false;
 
@@ -25,6 +25,8 @@ export const POST: APIRoute = async ({ request }) => {
   if (/https?:\/\/|www\./i.test(body)) return json({ error: "Links aren't allowed in comments." }, 400);
 
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if ((await verifyTurnstile(clean(data.token, 4000), ip)) === false)
+    return json({ error: "We couldn't confirm you're a person. Refresh the page and try again." }, 403);
   const ipHash = await hashIp(ip);
   const recent = await cfEnv.DB.prepare(
     "SELECT COUNT(*) AS n FROM comments WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')",

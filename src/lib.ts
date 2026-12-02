@@ -38,10 +38,16 @@ export function isOcZip(zip: string) {
 
 export async function verifyTurnstile(token: string, ip: string) {
   const secret = cfEnv.TURNSTILE_SECRET;
-  if (!secret) return null; // not configured
-  const body = new FormData();
-  body.append("secret", secret); body.append("response", token); body.append("remoteip", ip);
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-  const j = (await r.json()) as { success: boolean };
-  return !!j.success;
+  // Only enforce once both halves are set, so adding one key never blocks voting.
+  if (!secret || !cfEnv.TURNSTILE_SITE_KEY) return null;
+  if (!token) return false;
+  try {
+    const body = new FormData();
+    body.append("secret", secret); body.append("response", token); body.append("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const j = (await r.json()) as { success: boolean };
+    return !!j.success;
+  } catch {
+    return null; // Cloudflare unreachable: let the vote through unverified rather than block everyone
+  }
 }

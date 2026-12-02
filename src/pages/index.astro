@@ -15,7 +15,7 @@ const xUrl = `https://x.com/${xHandle}`;
   <div class="bar"><div class="wrap">
     <a class="brand" href="#top" aria-label="Save JWA, back to top"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
-    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">The Decision</a><a href="#supervisors">Supervisors</a><a href="#history">History</a></nav>
+    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="#history">History</a></nav>
   </div></div>
 
   <header class="hero" id="top">
@@ -177,6 +177,29 @@ const xUrl = `https://x.com/${xHandle}`;
         <ul class="facts">{decisionFacts.map((f) => <li set:html={f} />)}</ul>
         <p class="src">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a></p>
       </div>
+      <div id="supervisors" class="merged">
+
+      <h3 class="sub-h">How They Voted</h3>
+      <p class="sub">Three voted to take the name. Two voted to keep it. Call them, write them, show up</p>
+      <div class="vote-cols">
+        {[{ list: keep, cls: "keep", label: "Voted to keep the name", cta: "Call to thank" },
+          { list: remove, cls: "remove", label: "Voted to remove the name", cta: "Call" }].map((group) => (
+          <div>
+            <div class={`col-head ${group.cls}`}><span>{group.label}</span><span>{group.list.length}</span></div>
+            {group.list.map((s) => (
+              <article class="sup">
+                <div class="name">{s.name}{s.title && ` · ${s.title}`}</div>
+                <div class="meta">{s.district} · Phone {s.phone}{s.note && ` · ${s.note}`}</div>
+                <blockquote>{s.quote}</blockquote>
+                <div class="contact"><a href={tel(s.phone)}>{group.cta}</a><a href={s.site} target="_blank" rel="noopener">Website</a></div>
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p class="note">All offices: 400 W. Civic Center Drive, Sixth Floor, Santa Ana, CA 92701. Be firm, be respectful. That's the John Wayne way.<br />
+        <span class="src">Sources: <a href={sources.board.url} target="_blank" rel="noopener">{sources.board.label}</a> · <a href={sources.myNewsLA.url} target="_blank" rel="noopener">MyNewsLA</a></span></p>
+      </div>
     </div></section>
 
     <section id="history" class="alt"><div class="wrap">
@@ -224,30 +247,6 @@ const xUrl = `https://x.com/${xHandle}`;
       </div>
       <p class="neighbor-ask">Did the Duke ever wave back at you? <a href="#voices">Share your story ↓</a></p>
       <p class="src" style="text-align:center">Sources: <a href="https://johnwayne.com/journal/heritage/dukes-wild-goose-days/" target="_blank" rel="noopener">John Wayne Enterprises</a> · <a href="https://www.thelog.com/local/john-wayne-the-local-legends-life-on-set-and-on-the-bay/" target="_blank" rel="noopener">The Log</a> · <a href="https://www.ocair.com/about/news-info/jwa-overview/history/" target="_blank" rel="noopener">OC Airport history</a></p>
-    </div></section>
-
-    <section id="supervisors"><div class="wrap">
-      <div class="rule">★</div>
-      <h2>How They Voted</h2>
-      <p class="sub">Three voted to take the name. Two voted to keep it. Call them, write them, show up</p>
-      <div class="vote-cols">
-        {[{ list: keep, cls: "keep", label: "Voted to keep the name", cta: "Call to thank" },
-          { list: remove, cls: "remove", label: "Voted to remove the name", cta: "Call" }].map((group) => (
-          <div>
-            <div class={`col-head ${group.cls}`}><span>{group.label}</span><span>{group.list.length}</span></div>
-            {group.list.map((s) => (
-              <article class="sup">
-                <div class="name">{s.name}{s.title && ` · ${s.title}`}</div>
-                <div class="meta">{s.district} · Phone {s.phone}{s.note && ` · ${s.note}`}</div>
-                <blockquote>{s.quote}</blockquote>
-                <div class="contact"><a href={tel(s.phone)}>{group.cta}</a><a href={s.site} target="_blank" rel="noopener">Website</a></div>
-              </article>
-            ))}
-          </div>
-        ))}
-      </div>
-      <p class="note">All offices: 400 W. Civic Center Drive, Sixth Floor, Santa Ana, CA 92701. Be firm, be respectful. That's the John Wayne way.<br />
-        <span class="src">Sources: <a href={sources.board.url} target="_blank" rel="noopener">{sources.board.label}</a> · <a href={sources.myNewsLA.url} target="_blank" rel="noopener">MyNewsLA</a></span></p>
     </div></section>
 
     <section class="takeoff" aria-labelledby="takeoff-title">

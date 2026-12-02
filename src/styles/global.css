@@ -352,3 +352,5 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
   .hero .lede strong{font-size:1.9rem}
 }
 @media (min-width:1000px){.hero .hero-copy p.lede{margin-left:0;margin-right:0;max-width:540px}.hero .wrap{padding-inline:32px}}
+.merged{margin-top:44px;scroll-margin-top:72px}
+.sub-h{font:400 clamp(1.5rem,4vw,2.1rem)/1.1 var(--f-display);text-transform:none;letter-spacing:0;text-align:center;margin:0 0 6px}

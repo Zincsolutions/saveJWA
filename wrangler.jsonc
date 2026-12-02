@@ -13,6 +13,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "vars": { "AUTO_APPROVE": "false" },
+  "keep_vars": true,
+  "vars": { "AUTO_APPROVE": "true" },
   "observability": { "enabled": true }
 }

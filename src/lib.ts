@@ -44,8 +44,9 @@ export async function adminGuard(request: Request): Promise<Response | null> {
   const fails = await cfEnv.DB.prepare(
     "SELECT COUNT(*) AS n FROM admin_fails WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-15 minutes')",
   ).bind(ipHash).first<{ n: number }>();
-  if ((fails?.n ?? 0) >= 10) return json({ error: "Too many wrong tokens. Try again in 15 minutes." }, 429);
+  if ((fails?.n ?? 0) >= 30) return json({ error: "Too many wrong tokens. Try again in 15 minutes." }, 429);
   if (isAdmin(request)) return null;
+  if (!(request.headers.get("authorization") || "").replace(/^Bearer\s*/i, "").trim()) return json({ error: "Not authorized." }, 401);
   await cfEnv.DB.prepare("INSERT INTO admin_fails (ip_hash) VALUES (?)").bind(ipHash).run();
   return json({ error: "Not authorized." }, 401);
 }
@@ -57,9 +58,10 @@ export async function hashIp(ip: string) {
 }
 
 export function isAdmin(request: Request) {
-  const token = cfEnv.ADMIN_TOKEN;
-  if (!token || token.length < 16) return false;
-  const given = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  // Trim both sides so a stray space or line break pasted into Cloudflare or the login box doesn't lock Jim out.
+  const token = (cfEnv.ADMIN_TOKEN || "").trim();
+  if (token.length < 8) return false;
+  const given = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (given.length !== token.length) return false;
   let diff = 0;
   for (let i = 0; i < token.length; i++) diff |= token.charCodeAt(i) ^ given.charCodeAt(i);

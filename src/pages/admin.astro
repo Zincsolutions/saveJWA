@@ -37,7 +37,7 @@ import Base from "../layouts/Base.astro";
 
     async function loadVotes() {
       const r = await api("/api/admin-votes");
-      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      if (r.status === 401 || r.status === 429) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = r.status === 429 ? "Too many wrong tries from this network. Wait 15 minutes, then try again." : "That token didn't work. Paste the exact value you saved in Cloudflare."; sessionStorage.removeItem("savejwa-admin"); token = ""; return; }
       loginForm.hidden = true; panel.hidden = false;
       const { counts, groups } = await r.json();
       const c: Record<string, { keep: number; change: number }> = { counted: { keep: 0, change: 0 }, held: { keep: 0, change: 0 }, rejected: { keep: 0, change: 0 } };
@@ -65,7 +65,7 @@ import Base from "../layouts/Base.astro";
 
     async function loadSignups() {
       const r = await api("/api/admin-signups");
-      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      if (r.status === 401 || r.status === 429) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = r.status === 429 ? "Too many wrong tries from this network. Wait 15 minutes, then try again." : "That token didn't work. Paste the exact value you saved in Cloudflare."; sessionStorage.removeItem("savejwa-admin"); token = ""; return; }
       loginForm.hidden = true; panel.hidden = false;
       const { total, oc, recent } = await r.json();
       count.textContent = `${total} signups · ${oc} with Orange County ZIP codes`;
@@ -90,7 +90,7 @@ import Base from "../layouts/Base.astro";
       if (tab === "votes") return loadVotes();
       if (tab === "signups") return loadSignups();
       const r = await api(`/api/admin?status=${tab}`);
-      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      if (r.status === 401 || r.status === 429) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = r.status === 429 ? "Too many wrong tries from this network. Wait 15 minutes, then try again." : "That token didn't work. Paste the exact value you saved in Cloudflare."; sessionStorage.removeItem("savejwa-admin"); token = ""; return; }
       loginForm.hidden = true; panel.hidden = false;
       const { comments } = await r.json();
       count.textContent = `${comments.length} ${tab} comment${comments.length === 1 ? "" : "s"}`;

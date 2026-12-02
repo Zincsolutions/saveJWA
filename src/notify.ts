@@ -9,8 +9,8 @@ const MAX_PER_HOUR = 20;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 async function hmac(msg: string) {
-  const secret = cfEnv.ADMIN_TOKEN;
-  if (!secret || secret.length < 16) return null;
+  const secret = (cfEnv.ADMIN_TOKEN || "").trim();
+  if (secret.length < 8) return null;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret + ":moderate-link"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");

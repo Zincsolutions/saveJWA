@@ -9,7 +9,7 @@
     {
       "binding": "DB",
       "database_name": "savejwa-comments",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "54606173-ed8c-4973-85d1-c06655fe5b7e",
       "migrations_dir": "migrations"
     }
   ],

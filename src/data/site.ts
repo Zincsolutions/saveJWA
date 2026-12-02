@@ -80,5 +80,5 @@ Respectfully,
 [Your city]`;
 
 // PostHog analytics. Paste the public project key (starts with "phc_") and pick the region host.
-export const posthogKey = "";
+export const posthogKey = "phc_oWb4DyECkJ3Y7o53rm7bvLuNnouS79DofeJp9keoWanb";
 export const posthogHost = "https://us.i.posthog.com";

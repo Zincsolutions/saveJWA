@@ -484,3 +484,4 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .neighbor .postcard{background:#fff}
 .alt{border-block:1px solid #EFE6D3}
 .neighbor .postcard{box-shadow:6px 6px 0 #003049}
+@media (min-width:1000px){.hero-media{overflow:hidden}.hero-media::after{background:linear-gradient(90deg,rgba(0,48,73,.95) 0%,rgba(0,48,73,.78) 30%,rgba(0,48,73,.35) 48%,rgba(0,48,73,.2) 58%,rgba(0,48,73,.75) 100%),linear-gradient(0deg,rgba(0,48,73,.6) 0%,transparent 30%)}}

@@ -296,6 +296,29 @@ const xUrl = `https://x.com/${xHandle}`;
   </div></footer>
 
   <script>
+    // Desktop hero: place the statue so his face sits just left of the vote card, not behind it.
+    const heroEl = document.querySelector<HTMLElement>(".hero")!;
+    const heroImg = heroEl.querySelector<HTMLImageElement>(".hero-media img")!;
+    const pollEl = document.getElementById("poll")!;
+    const FACE_X = 0.525, FACE_Y = 0.24, RATIO = 1111 / 1200; // face position in statue-wide.jpg
+    const placeHero = () => {
+      if (!matchMedia("(min-width: 1000px)").matches) { heroImg.removeAttribute("style"); return; }
+      const hr = heroEl.getBoundingClientRect(), pr = pollEl.getBoundingClientRect();
+      const W = hr.width, h = hr.height;
+      const target = pr.left - hr.left - 95;                    // face centre, ~95px left of the card
+      let w = Math.max(h / RATIO, (W - target) / (1 - FACE_X), target / FACE_X);
+      const H = w * RATIO;
+      let top = Math.min(0, h * 0.2 - FACE_Y * H);                // face about a fifth of the way down
+      if (top + H < h) top = h - H;
+      const left = target - FACE_X * w;
+      Object.assign(heroImg.style, { position: "absolute", width: `${w}px`, height: `${H}px`, maxWidth: "none",
+        left: `${left}px`, top: `${top}px`, objectFit: "fill" });
+    };
+    placeHero();
+    addEventListener("resize", placeHero);
+    heroImg.addEventListener("load", placeHero);
+    new ResizeObserver(placeHero).observe(pollEl);
+
     // Mobile menu
     const menuBtn = document.getElementById("menu-btn")!;
     const nav = document.getElementById("site-nav")!;

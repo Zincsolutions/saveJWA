@@ -21,3 +21,4 @@ npm run dev
 
 ## Hero photo
 The hero uses `public/img/statue-wide.(webp|jpg)` on desktop (landscape crop, about 1200x1110) and `public/img/statue-tall.(webp|jpg)` on phones (portrait, 800 wide). To swap the photo, replace those four files with the same names.
+The mid-page takeoff band uses `public/img/takeoff.(webp|jpg)`. Replace both to swap it; a wider photo (1600px+) will look sharper on desktop.

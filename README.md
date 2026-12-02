@@ -18,3 +18,6 @@ npm run dev
 - Secret `ADMIN_TOKEN` (16+ characters): your password for `/admin`, where comments are approved.
 - Optional variable `AUTO_APPROVE=true` publishes comments without review.
 - Build command `npm run build`, deploy command `npx wrangler deploy`.
+
+## Hero photo
+The hero uses `public/img/statue-wide.(webp|jpg)` on desktop (landscape crop, about 1200x1110) and `public/img/statue-tall.(webp|jpg)` on phones (portrait, 800 wide). To swap the photo, replace those four files with the same names.

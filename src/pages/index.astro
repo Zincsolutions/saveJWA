@@ -18,7 +18,14 @@ const xUrl = `https://x.com/${xHandle}`;
     <nav id="site-nav"><a href="#decision">The Vote</a><a href="#history">History</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
   </div></div>
 
-  <header class="hero" id="top"><div class="wrap">
+  <header class="hero" id="top">
+    <picture class="hero-media">
+      <source media="(min-width: 900px)" srcset="/img/statue-wide.webp" type="image/webp" />
+      <source media="(min-width: 900px)" srcset="/img/statue-wide.jpg" />
+      <source srcset="/img/statue-tall.webp" type="image/webp" />
+      <img src="/img/statue-tall.jpg" alt="The bronze John Wayne statue inside John Wayne Airport, beneath a giant American flag" width="800" height="1000" fetchpriority="high" />
+    </picture>
+    <div class="wrap">
     <div class="stars">★ ★ ★ ★ ★</div>
     <p class="eyebrow"><span class="nw">Orange County, California</span> · <span class="nw">Est. 1979</span></p>
     <h1><span class="small">Save</span>John Wayne Airport</h1>
@@ -27,7 +34,8 @@ const xUrl = `https://x.com/${xHandle}`;
       <a class="btn btn-red" href="#act">Tell the Board</a>
       <a class="btn btn-ghost" href="#voices">Add Your Voice</a>
     </div>
-  </div></header>
+  </div>
+  </header>
 
   <main>
     <section id="decision"><div class="wrap">

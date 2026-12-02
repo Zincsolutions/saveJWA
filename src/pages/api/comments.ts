@@ -1,18 +1,18 @@
 import type { APIRoute } from "astro";
-import { verifyTurnstile, cfEnv, json, hashIp, clean } from "../../lib";
+import { cached, verifyTurnstile, cfEnv, json, hashIp, clean, readJson } from "../../lib";
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
-  const { results } = await cfEnv.DB.prepare(
+  const comments = await cached("comments", 15, async () => (await cfEnv.DB.prepare(
     "SELECT id, name, city, body, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 100",
-  ).all();
-  return json({ comments: results });
+  ).all()).results);
+  return json({ comments });
 };
 
 export const POST: APIRoute = async ({ request }) => {
   let data: Record<string, unknown>;
-  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const parsed = await readJson(request); if (!parsed) return json({ error: "Invalid request." }, 400); data = parsed;
 
   // Honeypot: bots fill the hidden "website" field. Pretend success.
   if (clean(data.website, 200)) return json({ status: "pending" });

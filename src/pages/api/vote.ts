@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, hashIp, clean, isOcZip, verifyTurnstile } from "../../lib";
+import { cached, cfEnv, json, hashIp, clean, isOcZip, verifyTurnstile, readJson } from "../../lib";
 
 export const prerender = false;
 const COOKIE = "jwa_voter";
@@ -20,7 +20,7 @@ async function totals() {
 // Results stay hidden until this many counted votes, so early votes can't skew the picture.
 const UNLOCK_AT = 100;
 async function publicTotals() {
-  const t = await totals();
+  const t = await cached("vote-totals", 10, totals);
   const count = t.all.keep + t.all.change;
   return { count, unlockAt: UNLOCK_AT, totals: count >= UNLOCK_AT ? t : null };
 }
@@ -64,7 +64,7 @@ async function holdReason(o: { ipHash: string; zip: string; asn: number | null; 
 
 export const POST: APIRoute = async ({ request }) => {
   let data: Record<string, unknown>;
-  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const parsed = await readJson(request); if (!parsed) return json({ error: "Invalid request." }, 400); data = parsed;
   const choice = clean(data.choice, 10);
   const zip = clean(data.zip, 5);
   if (choice !== "keep" && choice !== "change") return json({ error: "Pick an option." }, 400);

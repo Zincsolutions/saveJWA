@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, isAdmin } from "../../lib";
+import { cfEnv, json, adminGuard } from "../../lib";
 
 export const prerender = false;
 
@@ -10,7 +10,7 @@ const csvCell = (v: unknown) => {
 };
 
 export const GET: APIRoute = async ({ request, url }) => {
-  if (!isAdmin(request)) return json({ error: "Not authorized." }, 401);
+  { const denied = await adminGuard(request); if (denied) return denied; }
   const { results } = await cfEnv.DB.prepare(
     "SELECT email, name, zip, is_oc, choice, created_at FROM signups ORDER BY created_at DESC",
   ).all<Record<string, unknown>>();

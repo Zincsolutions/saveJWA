@@ -3,11 +3,52 @@ import { env } from "cloudflare:workers";
 type Env = { DB: D1Database; ADMIN_TOKEN?: string; IP_SALT?: string; AUTO_APPROVE?: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_SECRET?: string };
 export const cfEnv = env as unknown as Env;
 
+const SEC_HEADERS = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" };
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...SEC_HEADERS },
   });
+
+// Parse a small JSON body; anything over 16 KB or not JSON is rejected.
+export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  const len = Number(request.headers.get("content-length") || 0);
+  if (len > 16384) return null;
+  const text = await request.text();
+  if (text.length > 16384) return null;
+  try { const v = JSON.parse(text); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
+}
+
+// Short-lived edge cache for public, identical-for-everyone reads, so a traffic spike
+// doesn't turn into one database query per visitor.
+export async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const req = new Request("https://cache.savejwa.internal/" + key);
+  try {
+    const hit = await cache.match(req);
+    if (hit) return (await hit.json()) as T;
+  } catch {}
+  const value = await load();
+  try {
+    await cache.put(req, new Response(JSON.stringify(value), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${ttlSeconds}` } }));
+  } catch {}
+  return value;
+}
+export async function bustCache(key: string) {
+  try { await (caches as unknown as { default: Cache }).default.delete(new Request("https://cache.savejwa.internal/" + key)); } catch {}
+}
+
+// Admin check with a lockout: 10 wrong tokens from one network in 15 minutes blocks it for a while.
+export async function adminGuard(request: Request): Promise<Response | null> {
+  const ipHash = await hashIp(request.headers.get("cf-connecting-ip") || "unknown");
+  const fails = await cfEnv.DB.prepare(
+    "SELECT COUNT(*) AS n FROM admin_fails WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-15 minutes')",
+  ).bind(ipHash).first<{ n: number }>();
+  if ((fails?.n ?? 0) >= 10) return json({ error: "Too many wrong tokens. Try again in 15 minutes." }, 429);
+  if (isAdmin(request)) return null;
+  await cfEnv.DB.prepare("INSERT INTO admin_fails (ip_hash) VALUES (?)").bind(ipHash).run();
+  return json({ error: "Not authorized." }, 401);
+}
 
 export async function hashIp(ip: string) {
   const salt = cfEnv.IP_SALT || "savejwa";

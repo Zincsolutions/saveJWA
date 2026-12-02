@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, isAdmin } from "../../lib";
+import { cfEnv, json, readJson, adminGuard } from "../../lib";
 
 export const prerender = false;
 
 // Held votes, grouped by why they were held.
 export const GET: APIRoute = async ({ request }) => {
-  if (!isAdmin(request)) return json({ error: "Not authorized." }, 401);
+  { const denied = await adminGuard(request); if (denied) return denied; }
   const { results: counts } = await cfEnv.DB.prepare(
     "SELECT status, choice, COUNT(*) AS n FROM votes GROUP BY status, choice",
   ).all<{ status: string; choice: string; n: number }>();
@@ -19,8 +19,8 @@ export const GET: APIRoute = async ({ request }) => {
 
 // Bulk approve (count) or reject every held vote with a given reason.
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAdmin(request)) return json({ error: "Not authorized." }, 401);
-  const { reason, action } = (await request.json().catch(() => ({}))) as { reason?: string; action?: string };
+  { const denied = await adminGuard(request); if (denied) return denied; }
+  const { reason, action } = ((await readJson(request)) || {}) as { reason?: string; action?: string };
   if (typeof reason !== "string" || !reason) return json({ error: "Missing reason." }, 400);
   if (action !== "approve" && action !== "reject") return json({ error: "Unknown action." }, 400);
   const r = await cfEnv.DB.prepare("UPDATE votes SET status = ? WHERE status = 'held' AND hold_reason = ?")

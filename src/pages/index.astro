@@ -410,7 +410,7 @@ const xUrl = `https://x.com/${xHandle}`;
     });
 
     loadPoll();
-    setInterval(() => { if (!document.hidden) loadPoll(); }, 20000);
+    let pollTicks = 0; const pollTimer = setInterval(() => { if (document.hidden) return; if (++pollTicks > 10) return clearInterval(pollTimer); loadPoll(); }, 60000);
 
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;
@@ -465,7 +465,7 @@ const xUrl = `https://x.com/${xHandle}`;
       }
     };
     load();
-    setInterval(() => { if (!document.hidden) load(); }, 30000);
+    let feedTicks = 0; const feedTimer = setInterval(() => { if (document.hidden) return; if (++feedTicks > 10) return clearInterval(feedTimer); load(); }, 60000);
 
     const form = document.getElementById("post-form") as HTMLFormElement;
     const ps = document.getElementById("post-status")!;

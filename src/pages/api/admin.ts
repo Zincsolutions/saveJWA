@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, isAdmin } from "../../lib";
+import { bustCache, cfEnv, json, readJson, adminGuard } from "../../lib";
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request, url }) => {
-  if (!isAdmin(request)) return json({ error: "Not authorized." }, 401);
+  { const denied = await adminGuard(request); if (denied) return denied; }
   const status = ["pending", "approved", "rejected"].includes(url.searchParams.get("status") || "")
     ? url.searchParams.get("status") : "pending";
   const { results } = await cfEnv.DB.prepare(
@@ -14,13 +14,14 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAdmin(request)) return json({ error: "Not authorized." }, 401);
-  const { id, action } = (await request.json().catch(() => ({}))) as { id?: number; action?: string };
+  { const denied = await adminGuard(request); if (denied) return denied; }
+  const { id, action } = ((await readJson(request)) || {}) as { id?: number; action?: string };
   if (!Number.isInteger(id)) return json({ error: "Missing id." }, 400);
   if (action === "delete") {
     await cfEnv.DB.prepare("DELETE FROM comments WHERE id = ?").bind(id).run();
   } else if (action === "approve" || action === "reject") {
     await cfEnv.DB.prepare("UPDATE comments SET status = ? WHERE id = ?").bind(action === "approve" ? "approved" : "rejected", id).run();
   } else return json({ error: "Unknown action." }, 400);
+  await bustCache("comments");
   return json({ ok: true });
 };

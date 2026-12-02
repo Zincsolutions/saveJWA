@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
-import { cfEnv, json, hashIp, clean, isOcZip, verifyTurnstile } from "../../lib";
+import { cfEnv, json, hashIp, clean, isOcZip, verifyTurnstile, readJson } from "../../lib";
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   let data: Record<string, unknown>;
-  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const parsed = await readJson(request); if (!parsed) return json({ error: "Invalid request." }, 400); data = parsed;
   if (clean(data.website, 200)) return json({ ok: true }); // honeypot
   const email = clean(data.email, 120).toLowerCase();
   const name = clean(data.name, 60) || null;

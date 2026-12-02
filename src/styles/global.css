@@ -3,7 +3,7 @@
    Pacific sky blue and sun-bleached cream. */
 :root{
   --navy:#003049; --red:#A61926; --maroon:#780000; --sky:#669BBC; --cream:#FDF0D5;
-  --paper:#FDF0D5; --paper-2:#E3ECF1; --card:#FFF8E9; --ink:#0B2231; --ink-soft:#3E5666;
+  --paper:#FCF6EA; --paper-2:#E3ECF1; --card:#FCF6EA; --sand:#FCF6EA; --ink:#0B2231; --ink-soft:#3E5666;
   --rule:#C9B48C; --brass:#669BBC; --on-dark:#FDF0D5; --accent-on-dark:#8FB9D4;
   --f-display:"Alfa Slab One","Rockwell","Georgia",serif;
   --f-script:"Yellowtail","Brush Script MT",cursive;
@@ -21,8 +21,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--f-body);
-  background-image:radial-gradient(circle at 15% 8%, rgba(102,155,188,.10), transparent 40%),radial-gradient(circle at 85% 75%, rgba(166,25,38,.05), transparent 45%)}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--f-body)}
 a{color:var(--red)}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -142,7 +141,7 @@ h3{font:700 1.2rem/1.2 var(--f-head);letter-spacing:.06em;text-transform:upperca
 .panel.feature{grid-column:1/-1}
 .copybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .copybox code{font:700 1rem var(--f-mono);background:var(--paper-2);padding:6px 10px;border:1px solid var(--rule);user-select:all;overflow-wrap:anywhere}
-textarea,input{width:100%;font:16px/1.5 var(--f-body);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:10px;border-radius:2px}
+textarea,input{width:100%;font:16px/1.5 var(--f-body);background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:10px;border-radius:2px}
 label{font:600 13px/1.3 var(--f-head);letter-spacing:.14em;text-transform:uppercase;display:block;margin:12px 0 6px}
 .small-btn{font:700 13px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;background:var(--ink);color:var(--paper);border:0;border-radius:2px;cursor:pointer}
 .status{font:13px/1.4 var(--f-mono);color:var(--ink-soft);min-height:1.4em}
@@ -214,7 +213,7 @@ footer .wrap{display:grid;gap:10px}
 }
 
 /* Neighbor postcards: 1960s Newport Harbor postcards */
-.neighbor{background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.neighbor{background:var(--paper)}
 .postcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
 .postcard{background:var(--card);border:2px solid var(--navy);box-shadow:6px 6px 0 var(--sky);display:flex;flex-direction:column;min-width:0}
 .pc-head{background:var(--navy);color:var(--cream);font:400 1.45rem/1.15 var(--f-script);padding:12px 14px;border-bottom:4px solid var(--red);letter-spacing:.02em}
@@ -237,7 +236,7 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .btn-outline{background:transparent;color:#003049;border-color:#003049}
 .btn-outline:hover{background:rgba(0,48,73,.08)}
 .hero .lede strong{display:block;font:400 clamp(1.35rem,3.4vw,1.75rem)/1.2 var(--f-display);color:#fff;margin-bottom:10px;letter-spacing:.005em}
-.poll{position:relative;text-align:left;background:#FDF0D5;color:#0B2231;border:2px solid #0B2231;border-top:8px solid #A61926;box-shadow:8px 8px 0 #780000;padding:22px 22px 18px;margin:8px auto 0;max-width:520px;text-shadow:none}
+.poll{position:relative;text-align:left;background:#FCF6EA;color:#0B2231;border:2px solid #0B2231;border-top:8px solid #A61926;box-shadow:8px 8px 0 #780000;padding:22px 22px 18px;margin:8px auto 0;max-width:520px;text-shadow:none}
 .poll::before{content:"";position:absolute;inset:6px;border:1.5px dashed #C9B48C;pointer-events:none}
 .poll > *{position:relative}
 .poll-kicker{margin:0;font:400 1.5rem/1 var(--f-script);color:#A61926;transform:rotate(-3deg);transform-origin:left}
@@ -255,7 +254,7 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .res-n{font:400 12px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:#3E5666}
 .res-bar{height:22px;background:#9FBCCF;border:1.5px solid #0B2231;overflow:hidden}
 .res-keep{display:block;height:100%;background:#A61926;transition:width .6s ease}
-.res.empty .res-bar{background:repeating-linear-gradient(45deg,#E9DDC1 0 6px,#F4E8CC 6px 12px)}
+.res.empty .res-bar{background:repeating-linear-gradient(45deg,#EFE6D3 0 6px,#F7F0E1 6px 12px)}
 .res-legend{display:flex;justify-content:space-between;font:600 13px/1.4 var(--f-head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
 .res-legend .k b{color:#A61926}
 .res-legend .c b{color:#2E5A78}
@@ -298,3 +297,6 @@ footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .vote-btns{grid-template-columns:1.25fr 1fr}
   .vote-btns .btn{font-size:14px;letter-spacing:.06em;padding:16px 8px}
 }
+
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) textarea,:root:not([data-theme="light"]) input{background:var(--paper)}}
+:root[data-theme="dark"] textarea,:root[data-theme="dark"] input{background:var(--paper)}

@@ -361,3 +361,18 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .lock-n{margin:6px 0 0;font:600 14px/1.3 var(--f-head);letter-spacing:.06em;text-transform:uppercase}
 .lock-n b{color:#A61926}
 .locked[hidden],.results[hidden]{display:none!important}
+
+/* Mobile hero: calm, solid navy, short copy */
+.lede-short{display:none}
+@media (max-width:760px){
+  .hero-media{display:none}
+  .hero{background:#003049}
+  .hero .lede-long{display:none}
+  .hero .lede-short{display:inline}
+  .hero .eyebrow{font-size:10.5px;letter-spacing:.2em;opacity:.8;margin-bottom:8px}
+  .hero h1,.hero .lede,.hero .lede strong,.hero h1 .small{text-shadow:none}
+  .hero h1 .small{text-shadow:2px 2px 0 #FCF6EA;font-size:.95em}
+  .hero .lede strong{font-size:1.15rem;margin-bottom:6px;color:#FCF6EA}
+  .hero p.lede{font-size:1rem;color:#B9CCD9;margin:10px auto 16px}
+  .hero .wrap{padding-block:20px 40px}
+}

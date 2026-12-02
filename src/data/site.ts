@@ -78,3 +78,7 @@ Please put this item back on the agenda and keep the name John Wayne Airport.
 Respectfully,
 [Your name]
 [Your city]`;
+
+// PostHog analytics. Paste the public project key (starts with "phc_") and pick the region host.
+export const posthogKey = "";
+export const posthogHost = "https://us.i.posthog.com";

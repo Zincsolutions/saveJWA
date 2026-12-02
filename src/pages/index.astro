@@ -293,6 +293,12 @@ const xUrl = `https://x.com/${xHandle}`;
     nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+    // Analytics events (no-op until PostHog is configured). Never send emails, names or ZIPs.
+    const track = (event: string, props: Record<string, unknown> = {}) => { try { (window as any).posthog?.capture(event, props); } catch {} };
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach((a) => a.addEventListener("click", () => track("board_email_opened")));
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => a.addEventListener("click", () => track("supervisor_call_tapped", { label: a.textContent?.trim() })));
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="x.com/intent"]').forEach((a) => a.addEventListener("click", () => track("share_x_tapped")));
+
     // Invisible bot check (Cloudflare Turnstile), active once a site key is configured
     const ts: { key: string | null; tokens: Record<string, string>; ids: Record<string, string>; loading: boolean } = { key: null, tokens: {}, ids: {}, loading: false };
     const tsStart = (key: string | null) => {
@@ -376,7 +382,7 @@ const xUrl = `https://x.com/${xHandle}`;
         const j = await r.json().catch(() => ({}));
         if (typeof j.count === "number") showTotals(j);
         if (r.ok || r.status === 409) {
-          vs.textContent = ""; showVoted(j.mine || choice);
+          vs.textContent = ""; if (r.ok) track("vote_cast", { choice }); showVoted(j.mine || choice);
           if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!";
           return;
         }
@@ -404,6 +410,7 @@ const xUrl = `https://x.com/${xHandle}`;
         tsReset("ts-s");
         const j = await r.json().catch(() => ({}));
         if (!r.ok) { js.textContent = j.error || "Something went wrong. Please try again."; return; }
+        track("campaign_signup");
         jf.replaceChildren(Object.assign(document.createElement("p"), { className: "joined", textContent: "You're in. Welcome to the posse! ★" }));
       } catch { js.textContent = "Couldn't reach the server. Please try again."; }
       finally { btn.disabled = false; }
@@ -480,6 +487,7 @@ const xUrl = `https://x.com/${xHandle}`;
         const j = await r.json().catch(() => ({}));
         if (!r.ok) { ps.textContent = j.error || "Something went wrong. Please try again."; return; }
         (form.elements.namedItem("body") as HTMLTextAreaElement).value = "";
+        track("comment_submitted");
         ps.textContent = j.status === "approved" ? "Posted. Thank you!" : "Thanks! Your comment will appear once it's reviewed.";
         if (j.status === "approved") load();
       } catch { ps.textContent = "Couldn't reach the server. Please try again."; }

@@ -13,13 +13,14 @@ const xUrl = `https://x.com/${xHandle}`;
 ---
 <Base>
   <div class="bar"><div class="wrap">
-    <a href="#top">★ SaveJWA</a>
-    <nav><a href="#decision">The Vote</a><a href="#history">History</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
+    <a class="brand" href="#top">★ SaveJWA</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav id="site-nav"><a href="#decision">The Vote</a><a href="#history">History</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
   </div></div>
 
   <header class="hero" id="top"><div class="wrap">
     <div class="stars">★ ★ ★ ★ ★</div>
-    <p class="eyebrow">Orange County, California · Est. 1979</p>
+    <p class="eyebrow"><span class="nw">Orange County, California</span> · <span class="nw">Est. 1979</span></p>
     <h1><span class="small">Save</span>John Wayne Airport</h1>
     <p class="lede">On December 1, 2026, three supervisors voted to strip the Duke's name from our airport after 47 years. It isn't over. Stand up and be counted.</p>
     <div class="cta-row">
@@ -154,6 +155,14 @@ const xUrl = `https://x.com/${xHandle}`;
   </div></footer>
 
   <script>
+    // Mobile menu
+    const menuBtn = document.getElementById("menu-btn")!;
+    const nav = document.getElementById("site-nav")!;
+    const setMenu = (open: boolean) => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;
     const mail = document.getElementById("mailto") as HTMLAnchorElement;

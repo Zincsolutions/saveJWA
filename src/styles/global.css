@@ -484,3 +484,4 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 /* Board-style ballot: big Yes/No word on each button */
 .vote-btns .btn{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15}
 .vote-btns .btn .btn-big{font:400 1.6rem/1 var(--f-display);letter-spacing:.02em}
+.more-btn{width:100%;justify-content:center;margin-top:16px}

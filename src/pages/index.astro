@@ -34,7 +34,7 @@ const xUrl = `https://x.com/${xHandle}`;
 
     </div>
     <div class="poll" id="poll">
-      <p class="poll-kicker">Vote now</p>
+      <p class="poll-kicker" id="poll-kicker">Vote now</p>
       <h2 class="poll-q">Should John Wayne Airport be renamed Orange County Airport?</h2>
       <p class="poll-sub">On Dec. 1 the Board voted Yes, 3 to 2. Nobody asked Orange County. Now you vote on the same question.</p>
       <div class="vote-btns" id="step1">
@@ -66,6 +66,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
       </div>
+      <button type="button" class="btn btn-outline more-btn" id="more-btn" hidden>Want to do more? See 3 quick ways to help</button>
       <div class="voted" id="voted" hidden>
         <p class="ladder-intro">Want to do more? Pick any. Each one takes a minute.</p>
         <ol class="ladder">
@@ -367,17 +368,31 @@ const xUrl = `https://x.com/${xHandle}`;
       step1.hidden = true; vf.hidden = false; (document.getElementById("zip") as HTMLInputElement).focus();
     }));
     document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
-    const showVoted = (m: string) => {
-      mine = m; step1.hidden = true; vf.hidden = true; voted.hidden = false; votedMsg.hidden = false;
+    // Fresh vote: open the "do more" steps. Returning voter: show results with the steps folded behind a button.
+    const moreBtn = document.getElementById("more-btn")!;
+    const showVoted = (m: string, fresh = false) => {
+      mine = m; step1.hidden = true; vf.hidden = true; votedMsg.hidden = false;
+      voted.hidden = !fresh; moreBtn.hidden = fresh;
+      document.getElementById("poll-kicker")!.textContent = "Your vote is in";
       votedMsg.textContent = m === "keep" ? "You voted No: keep it John Wayne Airport. Thank you!" : "Your Yes vote is counted. Thank you!";
       document.getElementById("share-rung")!.hidden = m !== "keep";
     };
+    moreBtn.addEventListener("click", () => { voted.hidden = false; moreBtn.hidden = true; });
+    // The logo always returns to the top of the homepage with the banner and results, steps folded.
+    document.querySelector<HTMLAnchorElement>(".bar .brand")!.addEventListener("click", (e) => {
+      if (location.pathname !== "/") return;
+      e.preventDefault();
+      if (mine) { voted.hidden = true; moreBtn.hidden = false; }
+      history.replaceState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+    if ("scrollRestoration" in history && !location.hash) history.scrollRestoration = "manual";
     const loadPoll = async () => {
       try {
         const r = await fetch("/api/vote"); if (!r.ok) return;
         const j = await r.json();
         showTotals(j);
-        if (j.mine && !mine) showVoted(j.mine);
+        if (j.mine && !mine) showVoted(j.mine, false);
         tsStart(j.turnstileSiteKey);
       } catch {}
     };
@@ -394,7 +409,7 @@ const xUrl = `https://x.com/${xHandle}`;
         const j = await r.json().catch(() => ({}));
         if (typeof j.count === "number") showTotals(j);
         if (r.ok || r.status === 409) {
-          vs.textContent = ""; if (r.ok) track("vote_cast", { choice }); showVoted(j.mine || choice);
+          vs.textContent = ""; if (r.ok) track("vote_cast", { choice }); showVoted(j.mine || choice, true);
           if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!";
           return;
         }

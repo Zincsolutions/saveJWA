@@ -382,7 +382,8 @@ const xUrl = `https://x.com/${xHandle}`;
     const renderPoll = () => {
       const t = state.totals[view]; const n = t.keep + t.change; const kp = pct(t);
       document.getElementById("pm-pct")!.textContent = `${kp}%`;
-      document.getElementById("pm-vol")!.textContent = `${(state.totals.all.keep + state.totals.all.change).toLocaleString()} votes · ${(state.totals.oc.keep + state.totals.oc.change).toLocaleString()} from OC`;
+      const nAll = state.totals.all.keep + state.totals.all.change, nOc = state.totals.oc.keep + state.totals.oc.change;
+      document.getElementById("pm-vol")!.textContent = `${nAll.toLocaleString()} vote${nAll === 1 ? "" : "s"} · ${nOc.toLocaleString()} from OC`;
       step1.querySelector('[data-pct="keep"]')!.textContent = `${n ? kp : 0}%`;
       step1.querySelector('[data-pct="change"]')!.textContent = `${n ? 100 - kp : 0}%`;
       drawChart();

@@ -91,17 +91,17 @@ const xUrl = `https://x.com/${xHandle}`;
           </li>
         </ol>
       </div>
-      <div class="results" id="results" aria-live="polite" hidden>
+      <div class="results" id="results" aria-live="polite">
         <p class="res-title">Live results</p>
         <div class="res" data-group="oc">
           <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
         </div>
         <div class="res" data-group="all">
           <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
         </div>
       </div>
       <p class="poll-note">Unofficial citizens' poll · one vote per device · suspicious bursts are held for review</p>
@@ -289,7 +289,7 @@ const xUrl = `https://x.com/${xHandle}`;
 
   <footer><div class="wrap">
     <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
-    <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics to count visits and actions. We never share your email.</div>
+    <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
     <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
   </div></footer>
 
@@ -336,21 +336,20 @@ const xUrl = `https://x.com/${xHandle}`;
     const step1 = document.getElementById("step1")!;
     let mine: string | null = null;
     let choice = "";
-    const showTotals = (j: { count: number; unlockAt: number; totals: Totals | null }) => {
-      // Results stay hidden (no counter) until the unlock threshold is reached.
-      const locked = !j.totals;
-      document.getElementById("results")!.hidden = locked;
-      if (locked) return;
-      const t = j.totals!;
+    const showTotals = (j: { count: number; totals: Totals | null }) => {
+      if (!j.totals) return;
+      const t = j.totals;
       for (const g of ["oc", "all"] as const) {
         const box = document.querySelector<HTMLElement>(`.res[data-group="${g}"]`)!;
         const { keep, change } = t[g]; const n = keep + change;
         const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
         box.querySelector<HTMLElement>(".res-n")!.textContent = `${n.toLocaleString()} vote${n === 1 ? "" : "s"}`;
-        box.querySelector<HTMLElement>(".res-keep")!.style.width = `${kp}%`;
-        box.querySelector(".k b")!.textContent = `${kp}%`;
-        box.querySelector(".c b")!.textContent = `${cp}%`;
-        box.classList.toggle("empty", !n);
+        const set = (cls: string, pct: number) => {
+          const row = box.querySelector<HTMLElement>(`.res-row.${cls}`)!;
+          row.querySelector<HTMLElement>(".res-fill")!.style.width = `${pct}%`;
+          row.querySelector(".res-pct")!.textContent = `${pct}%`;
+        };
+        set("yes", kp); set("no", cp);
       }
     };
     step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => b.addEventListener("click", () => {

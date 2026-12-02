@@ -17,12 +17,10 @@ async function totals() {
   return t;
 }
 
-// Results stay hidden until this many counted votes, so early votes can't skew the picture.
-const UNLOCK_AT = 100;
-async function publicTotals() {
-  const t = await cached("vote-totals", 10, totals);
-  const count = t.all.keep + t.all.change;
-  return { count, unlockAt: UNLOCK_AT, totals: count >= UNLOCK_AT ? t : null };
+// Live counted totals (held/rejected votes are excluded until reviewed).
+async function publicTotals(fresh = false) {
+  const t = fresh ? await totals() : await cached("vote-totals", 10, totals);
+  return { count: t.all.keep + t.all.change, totals: t };
 }
 
 function voterIdFrom(request: Request) {
@@ -95,7 +93,7 @@ export const POST: APIRoute = async ({ request }) => {
   await cfEnv.DB.prepare("INSERT INTO votes (choice, zip, is_oc, voter_id, ip_hash, verified, status, hold_reason, asn, as_org, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(choice, zip, isOcZip(zip) ? 1 : 0, id, ipHash, verified ? 1 : 0, reason ? "held" : "counted", reason, asn, org || null, country || null).run();
 
-  const res = json({ ok: true, mine: choice, ...(await publicTotals()) }, 201);
+  const res = json({ ok: true, mine: choice, ...(await publicTotals(true)) }, 201);
   res.headers.append("set-cookie", `${COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
   return res;
 };

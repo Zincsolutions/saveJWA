@@ -384,3 +384,15 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .faq-item:first-child{border-top:1px solid var(--rule)}
 .faq-item h3{font:400 1.25rem/1.25 var(--f-display);text-transform:none;letter-spacing:0;margin:0 0 8px}
 .faq-item p{margin:0;line-height:1.6}
+
+/* Two-bar results: yes (maroon) and no (blue), always visible */
+.res{margin-top:14px}
+.res-row{display:grid;grid-template-columns:7.2em 1fr 3.2em;align-items:center;gap:10px;margin-top:6px}
+.res-lbl{font:700 13px/1.2 var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:#0B2231}
+.res-track{height:20px;background:#EFE6D3;border:1.5px solid #0B2231;overflow:hidden}
+.res-fill{display:block;height:100%;width:0;transition:width .6s ease}
+.res-row.yes .res-fill{background:#780000}
+.res-row.no .res-fill{background:#669BBC}
+.res-pct{font:400 1.05rem/1 var(--f-display);text-align:right}
+.res-row.yes .res-pct{color:#780000}
+.res-row.no .res-pct{color:#2E5A78}

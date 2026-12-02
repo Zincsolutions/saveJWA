@@ -3,20 +3,15 @@
    Pacific sky blue and sun-bleached cream. */
 :root{
   --navy:#003049; --red:#A61926; --maroon:#780000; --sky:#669BBC; --cream:#FDF0D5;
-  --paper:#FCF6EA; --paper-2:#E3ECF1; --card:#FCF6EA; --sand:#FCF6EA; --ink:#0B2231; --ink-soft:#3E5666;
+  --paper:#FFFFFF; --paper-2:#FBF7EF; --card:#FFFFFF; --sand:#FBF7EF; --ink:#141414; --ink-soft:#4A4A4A;
   --rule:#C9B48C; --brass:#669BBC; --on-dark:#FDF0D5; --accent-on-dark:#8FB9D4;
   --f-display:"Alfa Slab One","Rockwell","Georgia",serif;
   --f-script:"Yellowtail","Brush Script MT",cursive;
   --f-head:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
   --f-body:"Source Serif 4","Georgia","Times New Roman",serif;
   --f-mono:"Courier Prime","Courier New",monospace;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#071823; --paper-2:#0C2130; --card:#10283A; --ink:#FDF0D5; --ink-soft:#B4C6D2;
-  --red:#D23B44; --maroon:#9C1C1C; --rule:#2B4658; --brass:#8FB9D4; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#071823; --paper-2:#0C2130; --card:#10283A; --ink:#FDF0D5; --ink-soft:#B4C6D2;
-  --red:#D23B44; --maroon:#9C1C1C; --rule:#2B4658; --brass:#8FB9D4; color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -220,8 +215,6 @@ footer .wrap{display:grid;gap:10px}
 .pc-body{padding:16px 16px 18px}
 .pc-body p{margin:0}
 .neighbor-ask{text-align:center;font:600 1.05rem/1.4 var(--f-head);letter-spacing:.06em;text-transform:uppercase;margin:34px 0 8px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .postcard{border-color:var(--sky)}}
-:root[data-theme="dark"] .postcard{border-color:var(--sky)}
 
 /* Type: wood-type slab headlines, a 1960s SoCal postcard script for warmth, condensed signage labels */
 h1{letter-spacing:0;font-size:clamp(2.4rem,8vw,5rem)}
@@ -285,8 +278,6 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
   .vote-btns .btn{font-size:14px;letter-spacing:.06em;padding:16px 8px}
 }
 
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) textarea,:root:not([data-theme="light"]) input{background:var(--paper)}}
-:root[data-theme="dark"] textarea,:root[data-theme="dark"] input{background:var(--paper)}
 
 /* Ballot, simplified: question, two big answers, ZIP as step two */
 .poll-kicker{font:700 13px/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:#fff;background:#A61926;display:inline-block;padding:6px 10px;transform:none;margin:0}
@@ -485,3 +476,11 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .vote-btns .btn{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15}
 .vote-btns .btn .btn-big{font:400 1.6rem/1 var(--f-display);letter-spacing:.02em}
 .more-btn{width:100%;justify-content:center;margin-top:16px}
+
+/* Light design everywhere (Jim, Dec 2): white page, near-black text, a few full-color sections. */
+.neighbor{background:#669BBC;color:#0B2231;border-block:0}
+.neighbor h2,.neighbor .sub,.neighbor-ask,.neighbor .src,.neighbor .src a,.neighbor-ask a{color:#002233}
+.neighbor .rule{color:#FDF0D5}
+.neighbor .postcard{background:#fff}
+.alt{border-block:1px solid #EFE6D3}
+.neighbor .postcard{box-shadow:6px 6px 0 #003049}

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 
-type Env = { DB: D1Database; ADMIN_TOKEN?: string; IP_SALT?: string; AUTO_APPROVE?: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_SECRET?: string };
+type Env = { DB: D1Database; ADMIN_TOKEN?: string; IP_SALT?: string; AUTO_APPROVE?: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_SECRET?: string; RESEND_API_KEY?: string; NOTIFY_EMAIL?: string; NOTIFY_FROM?: string };
 export const cfEnv = env as unknown as Env;
 
 const SEC_HEADERS = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" };

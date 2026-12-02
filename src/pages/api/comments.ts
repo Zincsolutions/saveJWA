@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { notifyNewComment } from "../../notify";
 import { cached, verifyTurnstile, cfEnv, json, hashIp, clean, readJson } from "../../lib";
 
 export const prerender = false;
@@ -34,7 +35,8 @@ export const POST: APIRoute = async ({ request }) => {
   if ((recent?.n ?? 0) >= 3) return json({ error: "You're posting fast. Please wait a few minutes." }, 429);
 
   const status = cfEnv.AUTO_APPROVE === "true" ? "approved" : "pending";
-  await cfEnv.DB.prepare("INSERT INTO comments (name, city, body, status, ip_hash) VALUES (?, ?, ?, ?, ?)")
+  const ins = await cfEnv.DB.prepare("INSERT INTO comments (name, city, body, status, ip_hash) VALUES (?, ?, ?, ?, ?)")
     .bind(name, city, body, status, ipHash).run();
+  if (status === "pending") await notifyNewComment({ id: Number(ins.meta.last_row_id), name, city, body });
   return json({ status }, 201);
 };

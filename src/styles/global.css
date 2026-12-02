@@ -445,3 +445,31 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
   .r-row,.r-split .r-row{grid-template-columns:1fr 3.6em;grid-template-areas:"lbl pct" "track track" "cnt cnt"}
   .rpage .r-card{padding:18px 16px;box-shadow:4px 4px 0 #780000}
 }
+
+/* Lighter, clearer results (Jim, Dec 2): white ballot, softer bars, distinct groups */
+.poll{background:#fff}
+.results{gap:10px}
+.res{margin-top:6px;padding:12px 14px 14px;border-radius:6px;background:#F6F8FA;border:1px solid #DCE4EA}
+.res[data-group="oc"]{background:#EEF4F8;border-color:#BFD3E1;border-left:4px solid #003049}
+.res-head{margin-bottom:2px;font:700 15px/1.2 var(--f-head);letter-spacing:.08em;color:#003049}
+.res[data-group="all"] .res-head{font-size:13px;color:#3E5666}
+.res-n{font-size:12px;color:#5B7080}
+.res-row{grid-template-columns:7.4em 1fr 3em;margin-top:7px}
+.res-lbl{font:600 12.5px/1.2 var(--f-head);letter-spacing:.05em;color:#3E5666}
+.res-track{height:14px;background:#fff;border:1px solid #C9D3DA;border-radius:7px}
+.res-fill{border-radius:7px}
+.res-row.yes .res-fill{background:#C8323E}
+.res-row.no .res-fill{background:#669BBC}
+.res-pct{font:700 15px/1 var(--f-head);letter-spacing:.02em}
+.res-row.yes .res-pct{color:#A61926}
+.res-row.no .res-pct{color:#2E5A78}
+/* Results page, same look */
+.rpage .r-card{background:#fff}
+.r-track{height:24px;background:#F6F8FA;border:1px solid #C9D3DA;border-radius:12px}
+.r-split .r-track{height:18px;border-radius:9px}
+.r-fill{border-radius:12px}
+.r-row.yes .r-fill,.r-stack .k,.r-key .k::before{background:#C8323E}
+.r-row.no .r-fill,.r-stack .c,.r-key .c::before{background:#669BBC}
+.r-row.yes .r-pct{color:#A61926}
+.r-lbl{color:#3E5666}
+.r-split .r-card:first-child{background:#EEF4F8;border-left:6px solid #003049}

@@ -262,19 +262,6 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 @media (min-width:900px){.hero .wrap > .poll{max-width:500px;margin-left:0}}
 @media (max-width:600px){.poll{padding:18px 16px 14px;box-shadow:5px 5px 0 #780000}.poll input{max-width:none}.vote-btns{grid-template-columns:1fr}.voted .btn{flex:1 1 100%;justify-content:center}}
 
-/* Palm Springs: tone-on-tone breeze block and a mid-century palm */
-.alt{background-color:var(--paper-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23003049' stroke-opacity='.055' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .alt{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.05' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}}
-:root[data-theme="dark"] .alt{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.05' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
-footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.07' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
-.voices,.neighbor{position:relative;overflow:hidden}
-.voices > .wrap,.neighbor > .wrap{position:relative;z-index:1}
-.voices::before,.neighbor::before{content:"";position:absolute;width:300px;height:500px;background:url("/brand/palm.svg") no-repeat center/contain;opacity:.06;pointer-events:none}
-.voices::before{right:-40px;top:20px}
-.neighbor::before{left:-60px;bottom:-40px;transform:scaleX(-1)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .voices::before,:root:not([data-theme="light"]) .neighbor::before{filter:invert(1);opacity:.05}}
-:root[data-theme="dark"] .voices::before,:root[data-theme="dark"] .neighbor::before{filter:invert(1);opacity:.05}
-
 /* Vote-first hero: tighten so the ballot sits near the top */
 .hero .stars{display:none}
 .hero .eyebrow{margin:0 0 14px}
@@ -392,3 +379,24 @@ footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .chip:hover{background:#780000;color:#fff}
 @media (max-width:600px){.rung .cta-row .btn{flex:1 1 100%;justify-content:center}}
 .join-row input{width:auto;flex:1 1 0}.join-row .btn{flex:0 0 auto;padding-inline:22px}
+
+/* "Save": bigger, red sign-painter script with a cream drop shadow */
+.hero h1 .small{font-size:.9em;color:#D7263D;transform:rotate(-5deg);margin:0 0 .02em -.04em;line-height:.95;
+  text-shadow:2px 2px 0 #FCF6EA,4px 4px 0 rgba(0,0,0,.35)}
+@media (max-width:600px){.hero h1 .small{font-size:.85em}}
+.hero h1 .small{display:inline-block;font-size:1.15em;line-height:1.05;margin:0 0 .08em -.02em;padding:0 .1em}
+.hero h1 .small + *{display:block}
+@media (max-width:600px){.hero h1 .small{font-size:1.1em}}
+
+/* Desktop hero: headline left, live poll right, statue behind */
+@media (min-width:1000px){
+  .hero .wrap{max-width:1200px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:56px;align-items:center;padding-block:56px 80px}
+  .hero .wrap > *{max-width:none}
+  .hero .wrap > .poll{margin:0;max-width:500px}
+  .hero-copy{max-width:560px}
+  .hero-media{left:0}
+  .hero-media img{object-position:62% 14%}
+  .hero-media::after{background:linear-gradient(90deg,rgba(0,48,73,.96) 0%,rgba(0,48,73,.82) 38%,rgba(0,48,73,.45) 62%,rgba(0,48,73,.7) 100%),linear-gradient(0deg,rgba(0,48,73,.6) 0%,transparent 35%)}
+  .hero .lede strong{font-size:1.9rem}
+}
+@media (min-width:1000px){.hero .hero-copy p.lede{margin-left:0;margin-right:0;max-width:540px}.hero .wrap{padding-inline:32px}}

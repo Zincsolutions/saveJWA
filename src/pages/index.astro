@@ -1,0 +1,230 @@
+---
+import Base from "../layouts/Base.astro";
+import {
+  sources, xHandle, publicCommentEmail, meetingScheduleUrl,
+  decisionFacts, timeline, supervisors, emailSubject, emailBody,
+} from "../data/site";
+
+const keep = supervisors.filter((s) => s.vote === "keep");
+const remove = supervisors.filter((s) => s.vote === "remove");
+const tel = (p: string) => "tel:+1" + p.replace(/\D/g, "");
+const mailto = `mailto:${publicCommentEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+const xUrl = `https://x.com/${xHandle}`;
+---
+<Base>
+  <div class="bar"><div class="wrap">
+    <a href="#top">★ SaveJWA</a>
+    <nav><a href="#decision">The Vote</a><a href="#history">History</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
+  </div></div>
+
+  <header class="hero" id="top"><div class="wrap">
+    <div class="stars">★ ★ ★ ★ ★</div>
+    <p class="eyebrow">Orange County, California · Est. 1979</p>
+    <h1><span class="small">Save</span>John Wayne Airport</h1>
+    <p class="lede">On December 1, 2026, three supervisors voted to strip the Duke's name from our airport after 47 years. It isn't over. Stand up and be counted.</p>
+    <div class="cta-row">
+      <a class="btn btn-red" href="#act">Tell the Board</a>
+      <a class="btn btn-ghost" href="#voices">Add Your Voice</a>
+    </div>
+  </div></header>
+
+  <main>
+    <section id="decision"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>What the Board Did</h2>
+      <p class="sub">Tuesday, December 1, 2026 · Board Hearing Room, Santa Ana</p>
+      <div class="ledger">
+        <div class="stat"><b>3–2</b><span>Vote to remove the name</span></div>
+        <div class="stat"><b>47</b><span>Years as John Wayne Airport</span></div>
+        <div class="stat"><b>1</b><span>Month left in the proposer's term</span></div>
+      </div>
+      <div class="prose" style="margin:0 auto">
+        <ul class="facts">{decisionFacts.map((f) => <li set:html={f} />)}</ul>
+        <p class="src">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a></p>
+      </div>
+    </div></section>
+
+    <section id="history" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>A Name with History</h2>
+      <p class="sub">From a dirt strip in a bean field to 11 million travelers a year</p>
+      <div class="years-badge"><div><b>1979–2026</b><span>John Wayne Airport, Orange County</span></div></div>
+      <ol class="timeline">
+        {timeline.map((t) => (
+          <li><span class="yr">{t.year}</span><div class={t.highlight ? "hl" : undefined} set:html={t.text} /></li>
+        ))}
+      </ol>
+      <p class="src" style="text-align:center;margin-top:24px">Sources:
+        <a href={sources.ocairHistory.url} target="_blank" rel="noopener">{sources.ocairHistory.label}</a> ·
+        <a href={sources.ocairStatue.url} target="_blank" rel="noopener">{sources.ocairStatue.label}</a> ·
+        <a href={sources.wikipedia.url} target="_blank" rel="noopener">{sources.wikipedia.label}</a></p>
+    </div></section>
+
+    <section id="supervisors"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>How They Voted</h2>
+      <p class="sub">Your five supervisors · Call them, write them, show up</p>
+      <div class="vote-cols">
+        {[{ list: keep, cls: "keep", label: "Voted to keep the name", cta: "Call to thank" },
+          { list: remove, cls: "remove", label: "Voted to remove the name", cta: "Call" }].map((group) => (
+          <div>
+            <div class={`col-head ${group.cls}`}><span>{group.label}</span><span>{group.list.length}</span></div>
+            {group.list.map((s) => (
+              <article class="sup">
+                <div class="name">{s.name}{s.title && ` · ${s.title}`}</div>
+                <div class="meta">{s.district} · Phone {s.phone}{s.note && ` · ${s.note}`}</div>
+                <blockquote>{s.quote}</blockquote>
+                <div class="contact"><a href={tel(s.phone)}>{group.cta}</a><a href={s.site} target="_blank" rel="noopener">Website</a></div>
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p class="note">All offices: 400 W. Civic Center Drive, Sixth Floor, Santa Ana, CA 92701. Be firm, be respectful. That's the John Wayne way.<br />
+        <span class="src">Sources: <a href={sources.board.url} target="_blank" rel="noopener">{sources.board.label}</a> · <a href={sources.myNewsLA.url} target="_blank" rel="noopener">MyNewsLA</a></span></p>
+    </div></section>
+
+    <section id="act" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Saddle Up</h2>
+      <p class="sub">Three things you can do today</p>
+      <div class="act-grid">
+        <div class="panel feature">
+          <h3>1 · Email the whole Board</h3>
+          <p>Comments sent to the Board's public comment address become part of the public record and go to every supervisor.</p>
+          <div class="copybox"><code id="addr">{publicCommentEmail}</code><button class="small-btn" type="button" data-copy="addr">Copy address</button></div>
+          <label for="msg">Your message (edit it, make it yours)</label>
+          <textarea id="msg" rows="10">{emailBody}</textarea>
+          <div class="copybox" style="margin-top:12px">
+            <a class="btn btn-red" id="mailto" href={mailto} data-subject={emailSubject} data-to={publicCommentEmail}>Open in my email app</a>
+            <button class="small-btn" type="button" data-copy="msg">Copy message</button>
+          </div>
+          <p class="status" id="copy-status" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <h3>2 · Call your supervisor</h3>
+          <p>A two-minute call to your district office counts. Thank Supervisors Nguyen and Wagner. Ask the other three to reconsider.</p>
+          <a href="#supervisors">See phone numbers ↑</a>
+        </div>
+        <div class="panel">
+          <h3>3 · Show up and speak</h3>
+          <p>Regular Board meetings are usually the 2nd and 4th Tuesdays at 9:30 a.m., 400 W. Civic Center Dr., Santa Ana. Anyone can speak during public comment.</p>
+          <a href={meetingScheduleUrl} target="_blank" rel="noopener">Meeting schedule →</a>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="voices"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Voices from the Range</h2>
+      <p class="sub">What John Wayne Airport means to you</p>
+      <div class="feed-wrap">
+        <form class="panel" id="post-form" novalidate>
+          <h3>Post a comment</h3>
+          <label for="p-name">Name</label>
+          <input id="p-name" name="name" maxlength="40" required placeholder="Jane D." autocomplete="name" />
+          <label for="p-city">City</label>
+          <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
+          <label for="p-text">Comment</label>
+          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I've flown out of JWA for 30 years…"></textarea>
+          <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
+          <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
+          <p class="status" id="post-status" aria-live="polite">Comments are reviewed before they appear. Keep it civil.</p>
+        </form>
+        <div>
+          <ul class="feed" id="feed" aria-live="polite"><li class="post"><p>Loading comments…</p></li></ul>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="alt"><div class="wrap">
+      <div class="x-card">
+        <div class="stars">★ ★ ★</div>
+        <h3>Ride with us on X</h3>
+        <p>News, meeting alerts and calls to action.</p>
+        <a class="btn btn-red" href={xUrl} target="_blank" rel="noopener">Follow @{xHandle}</a>
+      </div>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap">
+    <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
+    <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family.</div>
+    <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
+  </div></footer>
+
+  <script>
+    // Email helpers
+    const msg = document.getElementById("msg") as HTMLTextAreaElement;
+    const mail = document.getElementById("mailto") as HTMLAnchorElement;
+    const st = document.getElementById("copy-status")!;
+    const setMail = () => {
+      mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent(mail.dataset.subject || "")}&body=${encodeURIComponent(msg.value)}`;
+    };
+    msg.addEventListener("input", setMail);
+    const selectEl = (el: HTMLElement) => {
+      if (el instanceof HTMLTextAreaElement) { el.focus(); el.select(); }
+      else { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection()!; s.removeAllRanges(); s.addRange(r); }
+      st.textContent = "Selected. Press Ctrl+C or Cmd+C to copy.";
+    };
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const el = document.getElementById(b.dataset.copy!)!;
+        const text = el instanceof HTMLTextAreaElement ? el.value : el.textContent || "";
+        try { await navigator.clipboard.writeText(text); st.textContent = "Copied. Paste it into an email to response@ocgov.com."; }
+        catch { selectEl(el); }
+      });
+    });
+
+    // Comment feed
+    type Comment = { id: number; name: string; city: string | null; body: string; created_at: string };
+    const feed = document.getElementById("feed")!;
+    const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const render = (items: Comment[]) => {
+      feed.replaceChildren();
+      if (!items.length) {
+        const li = document.createElement("li"); li.className = "post";
+        li.innerHTML = "<p>No comments yet. Be the first to say why the name should stay.</p>";
+        feed.append(li); return;
+      }
+      for (const c of items) {
+        const li = document.createElement("li"); li.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = c.name + (c.city ? ` · ${c.city}` : "");
+        const tm = document.createElement("time"); tm.dateTime = c.created_at; tm.textContent = fmt(c.created_at);
+        h.append(who, tm);
+        const p = document.createElement("p"); p.textContent = c.body;
+        li.append(h, p); feed.append(li);
+      }
+    };
+    const load = async () => {
+      try {
+        const r = await fetch("/api/comments");
+        if (!r.ok) throw new Error(String(r.status));
+        render((await r.json()).comments);
+      } catch {
+        feed.innerHTML = '<li class="post"><p>Comments could not load right now. Try again in a minute.</p></li>';
+      }
+    };
+    load();
+    setInterval(() => { if (!document.hidden) load(); }, 30000);
+
+    const form = document.getElementById("post-form") as HTMLFormElement;
+    const ps = document.getElementById("post-status")!;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (!data.name?.trim() || !data.body?.trim()) { ps.textContent = "Please add your name and a comment."; return; }
+      const btn = form.querySelector("button")!; btn.disabled = true;
+      try {
+        const r = await fetch("/api/comments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { ps.textContent = j.error || "Something went wrong. Please try again."; return; }
+        (form.elements.namedItem("body") as HTMLTextAreaElement).value = "";
+        ps.textContent = j.status === "approved" ? "Posted. Thank you!" : "Thanks! Your comment will appear once it's reviewed.";
+        if (j.status === "approved") load();
+      } catch { ps.textContent = "Couldn't reach the server. Please try again."; }
+      finally { btn.disabled = false; }
+    });
+  </script>
+</Base>

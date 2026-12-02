@@ -1,0 +1,70 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Comment Moderation · SaveJWA" noindex>
+  <main><section><div class="wrap">
+    <h2>Comment Moderation</h2>
+    <p class="sub">Approve comments before they appear on the site</p>
+    <form class="panel" id="login" style="max-width:520px;margin:0 auto 24px">
+      <label for="tok">Admin token</label>
+      <input id="tok" type="password" autocomplete="current-password" required />
+      <p style="margin-top:12px"><button class="btn btn-ink" type="submit">Sign in</button></p>
+      <p class="status" id="login-status" aria-live="polite"></p>
+    </form>
+    <div id="panel" hidden>
+      <div class="cta-row" style="margin-bottom:18px">
+        <button class="small-btn" data-tab="pending" type="button">Pending</button>
+        <button class="small-btn" data-tab="approved" type="button">Approved</button>
+        <button class="small-btn" data-tab="rejected" type="button">Rejected</button>
+      </div>
+      <p class="status" id="count" aria-live="polite"></p>
+      <ul class="feed" id="list" style="max-height:none"></ul>
+    </div>
+  </div></section></main>
+
+  <script>
+    let token = sessionStorage.getItem("savejwa-admin") || "";
+    let tab = "pending";
+    const list = document.getElementById("list")!;
+    const panel = document.getElementById("panel")!;
+    const loginForm = document.getElementById("login") as HTMLFormElement;
+    const loginStatus = document.getElementById("login-status")!;
+    const count = document.getElementById("count")!;
+    const api = (path: string, init: RequestInit = {}) =>
+      fetch(path, { ...init, headers: { ...(init.headers || {}), authorization: `Bearer ${token}`, "content-type": "application/json" } });
+
+    async function load() {
+      const r = await api(`/api/admin?status=${tab}`);
+      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      loginForm.hidden = true; panel.hidden = false;
+      const { comments } = await r.json();
+      count.textContent = `${comments.length} ${tab} comment${comments.length === 1 ? "" : "s"}`;
+      list.replaceChildren();
+      for (const c of comments) {
+        const li = document.createElement("li"); li.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = c.name + (c.city ? ` · ${c.city}` : "");
+        const tm = document.createElement("time"); tm.textContent = new Date(c.created_at).toLocaleString();
+        h.append(who, tm);
+        const p = document.createElement("p"); p.textContent = c.body;
+        const row = document.createElement("div"); row.className = "cta-row"; row.style.justifyContent = "flex-start"; row.style.marginTop = "10px";
+        for (const action of tab === "approved" ? ["reject", "delete"] : ["approve", "reject", "delete"]) {
+          if (tab === "rejected" && action === "reject") continue;
+          const b = document.createElement("button"); b.type = "button"; b.className = "small-btn"; b.textContent = action;
+          b.addEventListener("click", async () => { await api("/api/admin", { method: "POST", body: JSON.stringify({ id: c.id, action }) }); load(); });
+          row.append(b);
+        }
+        li.append(h, p, row); list.append(li);
+      }
+    }
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      token = (document.getElementById("tok") as HTMLInputElement).value.trim();
+      sessionStorage.setItem("savejwa-admin", token);
+      load();
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => { tab = b.dataset.tab!; load(); }));
+    if (token) load();
+  </script>
+</Base>

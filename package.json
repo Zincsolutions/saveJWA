@@ -1,0 +1,26 @@
+{
+  "name": "savejwa",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply savejwa-comments --local",
+    "db:migrate:remote": "wrangler d1 migrations apply savejwa-comments --remote"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "type": "module"
+}

@@ -1,0 +1,38 @@
+import type { APIRoute } from "astro";
+import { cfEnv, json, hashIp, clean } from "../../lib";
+
+export const prerender = false;
+
+export const GET: APIRoute = async () => {
+  const { results } = await cfEnv.DB.prepare(
+    "SELECT id, name, city, body, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 100",
+  ).all();
+  return json({ comments: results });
+};
+
+export const POST: APIRoute = async ({ request }) => {
+  let data: Record<string, unknown>;
+  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+
+  // Honeypot: bots fill the hidden "website" field. Pretend success.
+  if (clean(data.website, 200)) return json({ status: "pending" });
+
+  const name = clean(data.name, 40);
+  const city = clean(data.city, 40) || null;
+  const body = clean(data.body, 500);
+  if (name.length < 2) return json({ error: "Please add your name." }, 400);
+  if (body.length < 3) return json({ error: "Please write a comment." }, 400);
+  if (/https?:\/\/|www\./i.test(body)) return json({ error: "Links aren't allowed in comments." }, 400);
+
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const ipHash = await hashIp(ip);
+  const recent = await cfEnv.DB.prepare(
+    "SELECT COUNT(*) AS n FROM comments WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')",
+  ).bind(ipHash).first<{ n: number }>();
+  if ((recent?.n ?? 0) >= 3) return json({ error: "You're posting fast. Please wait a few minutes." }, 429);
+
+  const status = cfEnv.AUTO_APPROVE === "true" ? "approved" : "pending";
+  await cfEnv.DB.prepare("INSERT INTO comments (name, city, body, status, ip_hash) VALUES (?, ?, ?, ?, ?)")
+    .bind(name, city, body, status, ipHash).run();
+  return json({ status }, 201);
+};

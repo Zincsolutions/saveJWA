@@ -56,22 +56,35 @@ const xUrl = `https://x.com/${xHandle}`;
       <div class="results" id="results" aria-live="polite">
         <div class="res-top"><p class="res-title">Live results</p><a class="res-more" href="/results">Full results &rarr;</a></div>
         <div class="res" data-group="oc">
-          <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
-          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-head"><span>Orange County residents</span><span class="res-n">Loading live count</span></div>
+          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"></b></div>
+          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"></b></div>
         </div>
         <div class="res" data-group="all">
-          <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
-          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-head"><span>All votes</span><span class="res-n">Loading live count</span></div>
+          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"></b></div>
+          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"></b></div>
         </div>
       </div>
       <button type="button" class="btn btn-outline more-btn" id="more-btn" hidden>Want to do more? See quick ways to help</button>
       <div class="voted" id="voted" hidden>
         <p class="ladder-intro">Want to do more? Pick any. Each one takes a minute.</p>
         <ol class="ladder">
+          <li class="rung rung-share" id="share-rung">
+            <h3><span>1</span>Share your vote</h3>
+            <p id="share-msg">The Board never asked Orange County. Ask your friends and neighbors to weigh in.</p>
+            <div class="share-grid">
+              <a class="btn share-fb" data-ch="facebook" target="_blank" rel="noopener">Facebook</a>
+              <button type="button" class="btn btn-outline share-native" id="share-native" hidden>More ways to share</button>
+              <a class="btn btn-outline" data-ch="text">Text</a>
+              <a class="btn btn-outline" data-ch="nextdoor" target="_blank" rel="noopener">Nextdoor</a>
+              <a class="btn btn-outline" data-ch="x" target="_blank" rel="noopener">X</a>
+              <button type="button" class="btn btn-outline" data-ch="copy">Copy link</button>
+            </div>
+            <p class="status" id="share-status" aria-live="polite"></p>
+          </li>
           <li class="rung">
-            <h3><span>1</span>Join the campaign</h3>
+            <h3><span>2</span>Join the campaign</h3>
             <p>Get meeting alerts and calls to action. No spam, unsubscribe anytime.</p>
             <form id="join-form" novalidate>
               <div class="join-row">
@@ -86,22 +99,18 @@ const xUrl = `https://x.com/${xHandle}`;
             </form>
           </li>
           <li class="rung">
-            <h3><span>2</span>Speak your mind</h3>
+            <h3><span>3</span>Speak your mind</h3>
             <p>Post why the name matters to you, where your neighbors can read it.</p>
             <a class="btn btn-outline" href="#voices">Post a comment ↓</a>
           </li>
           <li class="rung">
-            <h3><span>3</span>Tell the Board</h3>
+            <h3><span>4</span>Tell the Board</h3>
             <p>One tap opens a ready-to-send email to all five supervisors. Or call the three who voted to remove the name.</p>
             <div class="cta-row">
               <a class="btn btn-red" href={mailto}>Email all five</a>
               <a class="btn btn-outline" href="#act">Edit the letter first</a>
             </div>
             <div class="chips">{remove.map((sv) => <a class="chip" href={tel(sv.phone)}>Call {sv.name.split(" ").slice(-1)[0]}</a>)}</div>
-          </li>
-          <li class="rung" id="share-rung">
-            <h3><span>4</span>Spread the word</h3>
-            <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted NO on renaming John Wayne Airport. The Board never asked Orange County, so vote on the same question here:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
           </li>
           <li class="rung">
             <h3><span>5</span>Sign the petition too</h3>
@@ -417,6 +426,39 @@ const xUrl = `https://x.com/${xHandle}`;
       step1.hidden = true; vf.hidden = false; (document.getElementById("zip") as HTMLInputElement).focus();
     }));
     document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
+    // Share your vote: prefilled text per choice, one link per channel tagged ?ref= so analytics show which channel brings visitors.
+    const SITE = "https://savejohnwayneairport.com/";
+    const shareUrl = (ch: string) => `${SITE}?ref=${ch}`;
+    let shareText = "";
+    const setShare = (m: string) => {
+      shareText = m === "keep"
+        ? "I voted No on renaming John Wayne Airport. Three supervisors made the call without asking Orange County. Cast your vote on the same question:"
+        : "I just voted on whether John Wayne Airport should be renamed. The Board decided it 3 to 2 without asking Orange County. Cast your own vote:";
+      const links: Record<string, string> = {
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl("facebook"))}`,
+        text: `sms:?&body=${encodeURIComponent(`${shareText} ${shareUrl("text")}`)}`,
+        nextdoor: `https://nextdoor.com/sharekit/?source=savejwa&body=${encodeURIComponent(`${shareText} ${shareUrl("nextdoor")}`)}`,
+        x: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl("x"))}&via=SaveJWA`,
+      };
+      document.querySelectorAll<HTMLAnchorElement>("#share-rung a[data-ch]").forEach((a) => { a.href = links[a.dataset.ch!]; });
+    };
+    const shareStatus = document.getElementById("share-status")!;
+    document.querySelectorAll<HTMLElement>("#share-rung [data-ch]").forEach((el) => el.addEventListener("click", async () => {
+      const ch = el.dataset.ch!;
+      track("share_tapped", { channel: ch, choice: mine });
+      if (ch === "copy") {
+        try { await navigator.clipboard.writeText(`${shareText} ${shareUrl("copy")}`); shareStatus.textContent = "Copied. Paste it anywhere."; }
+        catch { shareStatus.textContent = shareUrl("copy"); }
+      }
+    }));
+    const nativeBtn = document.getElementById("share-native")!;
+    if (typeof navigator.share === "function") {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener("click", async () => {
+        track("share_tapped", { channel: "native", choice: mine });
+        try { await navigator.share({ title: "Save John Wayne Airport", text: shareText, url: shareUrl("share") }); track("share_completed", { channel: "native" }); } catch {}
+      });
+    }
     // Fresh vote: open the "do more" steps. Returning voter: show results with the steps folded behind a button.
     const moreBtn = document.getElementById("more-btn")!;
     const showVoted = (m: string, fresh = false) => {
@@ -424,7 +466,7 @@ const xUrl = `https://x.com/${xHandle}`;
       voted.hidden = !fresh; moreBtn.hidden = fresh;
       document.getElementById("poll-kicker")!.textContent = "Your vote is in";
       votedMsg.textContent = m === "keep" ? "You voted No: keep it John Wayne Airport. Thank you!" : "Your Yes vote is counted. Thank you!";
-      document.getElementById("share-rung")!.hidden = m !== "keep";
+      setShare(m);
     };
     moreBtn.addEventListener("click", () => { voted.hidden = false; moreBtn.hidden = true; });
     // The logo always returns to the top of the homepage with the banner and results, steps folded.
@@ -459,13 +501,15 @@ const xUrl = `https://x.com/${xHandle}`;
     };
     const loadPoll = async () => {
       try {
-        const r = await fetch("/api/vote"); if (!r.ok) return;
+        const r = await fetch("/api/vote"); if (!r.ok) return pollDown();
         const j = await r.json();
         showTotals(j); setRecent(j.recent);
         if (j.mine && !mine) showVoted(j.mine, false);
         tsStart(j.turnstileSiteKey);
-      } catch {}
+      } catch { pollDown(); }
     };
+    // If the live count can't load, say so instead of leaving "Loading" up (never show a made-up number).
+    const pollDown = () => document.querySelectorAll<HTMLElement>(".res-n").forEach((el) => { if (el.textContent === "Loading live count") el.textContent = "Live count unavailable. Refresh to try again."; });
     vf.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!choice) { vf.hidden = true; step1.hidden = false; return; }

@@ -24,27 +24,27 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
 
     <section><div class="wrap">
       <div class="r-card" id="r-main">
-        <div class="r-head"><h2>All votes</h2><span class="r-n" data-n="all">0 votes</span></div>
+        <div class="r-head"><h2>All votes</h2><span class="r-n" data-n="all">Loading live count</span></div>
         <div class="r-big" data-g="all">
-          <div class="r-row keep"><span class="r-lbl">No, keep John Wayne Airport</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
-          <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+          <div class="r-row keep"><span class="r-lbl">No, keep John Wayne Airport</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
+          <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
         </div>
       </div>
 
       <div class="r-split">
         <div class="r-card">
-          <div class="r-head"><h2>Orange County residents</h2><span class="r-n" data-n="oc">0 votes</span></div>
+          <div class="r-head"><h2>Orange County residents</h2><span class="r-n" data-n="oc">Loading live count</span></div>
           <div class="r-big" data-g="oc">
-            <div class="r-row keep"><span class="r-lbl">No, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
-            <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+            <div class="r-row keep"><span class="r-lbl">No, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
+            <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
           </div>
           <p class="r-note">Voters who entered an Orange County ZIP code.</p>
         </div>
         <div class="r-card">
-          <div class="r-head"><h2>Outside Orange County</h2><span class="r-n" data-n="outside">0 votes</span></div>
+          <div class="r-head"><h2>Outside Orange County</h2><span class="r-n" data-n="outside">Loading live count</span></div>
           <div class="r-big" data-g="outside">
-            <div class="r-row keep"><span class="r-lbl">No, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
-            <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+            <div class="r-row keep"><span class="r-lbl">No, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
+            <div class="r-row change"><span class="r-lbl">Yes, rename it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct"></b><span class="r-cnt"></span></div>
           </div>
           <p class="r-note">Travelers, former residents and other supporters.</p>
         </div>
@@ -128,7 +128,8 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
       document.getElementById("r-updated")!.textContent = `Updated ${new Date(j.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Counted votes only.`;
     };
     let ticks = 0;
-    const load = async () => { try { const r = await fetch("/api/results"); if (r.ok) render(await r.json()); } catch {} };
+    const down = () => document.querySelectorAll<HTMLElement>("[data-n]").forEach((el) => { if (el.textContent === "Loading live count") el.textContent = "Live count unavailable. Refresh to try again."; });
+    const load = async () => { try { const r = await fetch("/api/results"); if (r.ok) render(await r.json()); else down(); } catch { down(); } };
     load();
     const iv = setInterval(() => { if (++ticks > 10) return clearInterval(iv); if (!document.hidden) load(); }, 60000);
   </script>

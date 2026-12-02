@@ -35,8 +35,15 @@ export const GET: APIRoute = async ({ request }) => {
     const row = await cfEnv.DB.prepare("SELECT choice FROM votes WHERE voter_id = ?").bind(id).first<{ choice: string }>();
     mine = row?.choice ?? null;
   }
-  return json({ ...(await publicTotals()), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
+  return json({ ...(await publicTotals()), recent: await recentVotes(), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
 };
+
+// Latest counted votes for the live ticker: choice, ZIP and time only. Reads 8 rows by primary key, cached 15s.
+async function recentVotes() {
+  return cached("vote-recent", 15, async () => (await cfEnv.DB.prepare(
+    "SELECT choice, zip, created_at FROM votes WHERE status = 'counted' ORDER BY id DESC LIMIT 8",
+  ).all<{ choice: string; zip: string; created_at: string }>()).results);
+}
 
 // Hosting and VPN networks: real residents rarely vote from these.
 const HOSTING = /amazon|aws|google cloud|googlecloud|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|vultr|m247|datacamp|choopa|leaseweb|contabo|oracle|alibaba|tencent|scaleway|hostinger|ionos|psychz|quadranet|colocrossing|cdn77|zenlayer|packethub|nordvpn|expressvpn|private internet|mullvad|proton/i;

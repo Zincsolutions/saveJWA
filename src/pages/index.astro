@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import {
   sources, xHandle, publicCommentEmail, meetingScheduleUrl,
-  decisionFacts, timeline, supervisors, emailSubject, emailBody, faqs,
+  decisionFacts, timeline, supervisors, emailSubject, emailBody, faqs, news, petition,
 } from "../data/site";
 
 const keep = supervisors.filter((s) => s.vote === "keep");
@@ -66,7 +66,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
       </div>
-      <button type="button" class="btn btn-outline more-btn" id="more-btn" hidden>Want to do more? See 3 quick ways to help</button>
+      <button type="button" class="btn btn-outline more-btn" id="more-btn" hidden>Want to do more? See quick ways to help</button>
       <div class="voted" id="voted" hidden>
         <p class="ladder-intro">Want to do more? Pick any. Each one takes a minute.</p>
         <ol class="ladder">
@@ -103,13 +103,34 @@ const xUrl = `https://x.com/${xHandle}`;
             <h3><span>4</span>Spread the word</h3>
             <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted NO on renaming John Wayne Airport. The Board never asked Orange County, so vote on the same question here:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
           </li>
+          <li class="rung">
+            <h3><span>5</span>Sign the petition too</h3>
+            <p>A separate petition on Change.org asks the Board to bring back the John Wayne Airport name. More than 11,000 people have signed, according to the petition page. Add your name there too.</p>
+            <div class="cta-row"><a class="btn btn-outline" id="petition-link" href={petition.url} target="_blank" rel="noopener">Sign on Change.org &nearr;</a></div>
+          </li>
         </ol>
         <p class="hub-out"><a href="#decision">Keep reading: how it happened &darr;</a></p>
+      </div>
+      <div class="ticker" id="ticker" hidden aria-live="off">
+        <span class="tk-dot" aria-hidden="true"></span><span class="tk-label">Latest votes</span>
+        <span class="tk-line" id="tk-line"></span>
       </div>
       <p class="poll-note">Unofficial citizens' poll · one vote per device · suspicious bursts are held for review</p>
     </div>
   </div>
   </header>
+
+  <section class="news-strip" aria-labelledby="news-title"><div class="wrap">
+    <h2 id="news-title" class="news-title">In the news</h2>
+    <ul class="news-list">
+      {news.map((n) => (
+        <li><a href={n.url} target="_blank" rel="noopener">
+          <span class="news-meta">{n.outlet}{n.date && ` · ${new Date(n.date + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`}</span>
+          <span class="news-head">{n.title}</span>
+        </a></li>
+      ))}
+    </ul>
+  </div></section>
 
   <main>
     <section id="voices" class="voices"><div class="wrap">
@@ -178,7 +199,7 @@ const xUrl = `https://x.com/${xHandle}`;
       </div>
       <div class="prose" style="margin:0 auto">
         <ul class="facts">{decisionFacts.map((f) => <li set:html={f} />)}</ul>
-        <p class="src">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a></p>
+        <p class="src">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a> · <a href={sources.patch.url} target="_blank" rel="noopener">{sources.patch.label}</a> · <a href={sources.usaToday.url} target="_blank" rel="noopener">{sources.usaToday.label}</a></p>
       </div>
       <div id="supervisors" class="merged">
 
@@ -264,7 +285,7 @@ const xUrl = `https://x.com/${xHandle}`;
           </article>
         ))}
       </div>
-      <p class="src" style="text-align:center">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a> · <a href={sources.ocairHistory.url} target="_blank" rel="noopener">{sources.ocairHistory.label}</a></p>
+      <p class="src" style="text-align:center">Sources: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a> · <a href={sources.fox.url} target="_blank" rel="noopener">{sources.fox.label}</a> · <a href={sources.patch.url} target="_blank" rel="noopener">{sources.patch.label}</a> · <a href={sources.usaToday.url} target="_blank" rel="noopener">{sources.usaToday.label}</a> · <a href={sources.ocairHistory.url} target="_blank" rel="noopener">{sources.ocairHistory.label}</a></p>
     </div></section>
 
     <section class="takeoff" aria-labelledby="takeoff-title">
@@ -333,6 +354,7 @@ const xUrl = `https://x.com/${xHandle}`;
     const track = (event: string, props: Record<string, unknown> = {}) => { try { (window as any).posthog?.capture(event, props); } catch {} };
     document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach((a) => a.addEventListener("click", () => track("board_email_opened")));
     document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => a.addEventListener("click", () => track("supervisor_call_tapped", { label: a.textContent?.trim() })));
+    document.getElementById("petition-link")?.addEventListener("click", () => track("petition_link_tapped"));
     document.querySelectorAll<HTMLAnchorElement>('a[href*="x.com/intent"]').forEach((a) => a.addEventListener("click", () => track("share_x_tapped")));
 
     // Invisible bot check (Cloudflare Turnstile), active once a site key is configured
@@ -381,6 +403,8 @@ const xUrl = `https://x.com/${xHandle}`;
           row.querySelector<HTMLElement>(".res-fill")!.style.width = `${Math.min(100, (v / scale) * 100)}%`;
           row.querySelector(".res-pct")!.innerHTML = "";
           const big = document.createElement("span"); big.className = "res-count"; big.textContent = v.toLocaleString();
+          const prev = Number(row.dataset.v ?? v); row.dataset.v = String(v);
+          if (v > prev) { big.classList.add("bump"); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); }
           const small = document.createElement("small"); small.textContent = `${pct}%`;
           row.querySelector(".res-pct")!.append(big, small);
         };
@@ -412,11 +436,32 @@ const xUrl = `https://x.com/${xHandle}`;
       window.scrollTo({ top: 0, behavior: "auto" });
     });
     if ("scrollRestoration" in history && !location.hash) history.scrollRestoration = "manual";
+    // Live ticker: cycles through the latest real counted votes (ZIP and choice only).
+    type Recent = { choice: string; zip: string; created_at: string };
+    const ago = (iso: string) => {
+      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return "just now"; if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+      if (s < 86400) return `${Math.floor(s / 3600)} hr ago`; const d = Math.floor(s / 86400); return `${d} day${d === 1 ? "" : "s"} ago`;
+    };
+    let recent: Recent[] = []; let tkIdx = 0; let tkTimer = 0;
+    const tkLine = document.getElementById("tk-line")!;
+    const tkShow = () => {
+      if (!recent.length) return;
+      const r = recent[tkIdx % recent.length]; tkIdx++;
+      tkLine.classList.remove("in"); void tkLine.offsetWidth;
+      tkLine.textContent = `ZIP ${r.zip} voted ${r.choice === "keep" ? "No, keep John Wayne" : "Yes, rename"} · ${ago(r.created_at)}`;
+      tkLine.classList.add("in", r.choice === "keep" ? "keep" : "change"); tkLine.classList.remove(r.choice === "keep" ? "change" : "keep");
+    };
+    const setRecent = (list?: Recent[]) => {
+      if (!list) return;
+      recent = list; document.getElementById("ticker")!.hidden = !list.length;
+      if (list.length && !tkTimer) { tkShow(); if (list.length > 1) tkTimer = window.setInterval(() => { if (!document.hidden) tkShow(); }, 4500); }
+    };
     const loadPoll = async () => {
       try {
         const r = await fetch("/api/vote"); if (!r.ok) return;
         const j = await r.json();
-        showTotals(j);
+        showTotals(j); setRecent(j.recent);
         if (j.mine && !mine) showVoted(j.mine, false);
         tsStart(j.turnstileSiteKey);
       } catch {}
@@ -469,7 +514,7 @@ const xUrl = `https://x.com/${xHandle}`;
     });
 
     loadPoll();
-    let pollTicks = 0; const pollTimer = setInterval(() => { if (document.hidden || !mine) return; if (++pollTicks > 5) return clearInterval(pollTimer); loadPoll(); }, 60000);
+    let pollTicks = 0; const pollTimer = setInterval(() => { if (document.hidden) return; if (++pollTicks > 5) return clearInterval(pollTimer); loadPoll(); }, 60000);
 
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;

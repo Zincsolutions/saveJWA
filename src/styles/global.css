@@ -505,3 +505,29 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .c-count{font:400 13px/1 var(--f-mono);color:var(--ink-soft)}
 .c-more{display:block;margin:18px auto 0}
 .c-more[hidden],.all-comments[hidden]{display:none!important}
+
+/* Live ticker in the ballot */
+.ticker{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;background:#F6F8FA;border:1px solid #DCE4EA;border-radius:6px;font:600 13px/1.3 var(--f-head);letter-spacing:.04em;overflow:hidden;min-height:38px}
+.ticker[hidden]{display:none!important}
+.tk-dot{width:8px;height:8px;border-radius:50%;background:#C8323E;flex:0 0 auto;animation:tkpulse 1.6s ease-in-out infinite}
+.tk-label{text-transform:uppercase;letter-spacing:.12em;color:#5B7080;flex:0 0 auto;font-size:11px}
+.tk-line{color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-line.keep{color:#8E1620}.tk-line.change{color:#2E5A78}
+.tk-line.in{animation:tkin .45s ease-out}
+@keyframes tkpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.res-count.bump{animation:bump .6s ease-out}
+.res-row.flash .res-track{animation:flash 1s ease-out}
+@keyframes bump{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(200,50,62,.35)}100%{box-shadow:0 0 0 0 rgba(200,50,62,0)}}
+@media (prefers-reduced-motion:reduce){.tk-dot,.tk-line.in,.res-count.bump,.res-row.flash .res-track{animation:none}}
+
+/* In the news strip */
+.news-strip{background:#FBF7EF;border-bottom:1px solid #EFE6D3;padding-block:22px}
+.news-title{font:700 13px/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:#A61926;text-align:left;margin:0 0 12px}
+.news-list{list-style:none;margin:0;padding:0 0 6px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.news-list li{flex:0 0 260px;scroll-snap-align:start}
+.news-list a{display:flex;flex-direction:column;gap:6px;height:100%;padding:12px 14px;background:#fff;border:1px solid #E3DCCB;border-radius:6px;text-decoration:none;color:#141414}
+.news-list a:hover{border-color:#A61926}
+.news-meta{font:700 11px/1 var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:#5B7080}
+.news-head{font:600 15px/1.3 var(--f-body)}

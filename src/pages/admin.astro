@@ -17,6 +17,7 @@ import Base from "../layouts/Base.astro";
         <button class="small-btn" data-tab="approved" type="button">Approved</button>
         <button class="small-btn" data-tab="rejected" type="button">Rejected</button>
         <button class="small-btn" data-tab="votes" type="button">Held votes</button>
+        <button class="small-btn" data-tab="signups" type="button">Signups</button>
       </div>
       <p class="status" id="count" aria-live="polite"></p>
       <ul class="feed" id="list" style="max-height:none"></ul>
@@ -62,8 +63,32 @@ import Base from "../layouts/Base.astro";
       }
     }
 
+    async function loadSignups() {
+      const r = await api("/api/admin-signups");
+      if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
+      loginForm.hidden = true; panel.hidden = false;
+      const { total, oc, recent } = await r.json();
+      count.textContent = `${total} signups · ${oc} with Orange County ZIP codes`;
+      list.replaceChildren();
+      const li = document.createElement("li"); li.className = "post";
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ink"; b.textContent = "Download all as CSV";
+      b.addEventListener("click", async () => {
+        const res = await api("/api/admin-signups?format=csv"); const blob = await res.blob();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "savejwa-signups.csv"; a.click(); URL.revokeObjectURL(a.href);
+      });
+      li.append(b); list.append(li);
+      for (const s of recent) {
+        const row = document.createElement("li"); row.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = `${s.email}${s.name ? " · " + s.name : ""}${s.zip ? " · " + s.zip : ""}`;
+        const tm = document.createElement("time"); tm.textContent = new Date(s.created_at).toLocaleString();
+        h.append(who, tm); row.append(h); list.append(row);
+      }
+    }
+
     async function load() {
       if (tab === "votes") return loadVotes();
+      if (tab === "signups") return loadSignups();
       const r = await api(`/api/admin?status=${tab}`);
       if (r.status === 401) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = "That token didn't work."; sessionStorage.removeItem("savejwa-admin"); return; }
       loginForm.hidden = true; panel.hidden = false;

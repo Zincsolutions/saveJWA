@@ -65,10 +65,42 @@ const xUrl = `https://x.com/${xHandle}`;
       </form>
       <div class="voted" id="voted" hidden>
         <p class="voted-msg" id="voted-msg">Your vote is counted. Thank you!</p>
-        <div class="cta-row">
-          <a class="btn btn-red" href="#voices">Add your voice ↓</a>
-          <a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a>
-        </div>
+        <p class="ladder-intro">Want to do more? Pick any. Each one takes a minute.</p>
+        <ol class="ladder">
+          <li class="rung">
+            <h3><span>1</span>Join the campaign</h3>
+            <p>Get meeting alerts and calls to action. No spam, unsubscribe anytime.</p>
+            <form id="join-form" novalidate>
+              <div class="join-row">
+                <input id="j-email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required aria-label="Email address" />
+                <button class="btn btn-red" type="submit">Join</button>
+              </div>
+              <input id="j-name" name="name" autocomplete="given-name" placeholder="First name (optional)" aria-label="First name" />
+              <label class="consent"><input type="checkbox" id="j-consent" /> Email me about saving the John Wayne Airport name. We never sell or share your email.</label>
+              <div aria-hidden="true" style="position:absolute;left:-9999px"><input name="website" tabindex="-1" autocomplete="off" /></div>
+              <div id="ts-s"></div>
+              <p class="status" id="join-status" aria-live="polite"></p>
+            </form>
+          </li>
+          <li class="rung">
+            <h3><span>2</span>Speak your mind</h3>
+            <p>Post why the name matters to you, where your neighbors can read it.</p>
+            <a class="btn btn-outline" href="#voices">Post a comment ↓</a>
+          </li>
+          <li class="rung">
+            <h3><span>3</span>Tell the Board</h3>
+            <p>One tap opens a ready-to-send email to all five supervisors. Or call the three who voted to remove the name.</p>
+            <div class="cta-row">
+              <a class="btn btn-red" href={mailto}>Email all five</a>
+              <a class="btn btn-outline" href="#act">Edit the letter first</a>
+            </div>
+            <div class="chips">{remove.map((sv) => <a class="chip" href={tel(sv.phone)}>Call {sv.name.split(" ").slice(-1)[0]}</a>)}</div>
+          </li>
+          <li class="rung" id="share-rung">
+            <h3><span>4</span>Spread the word</h3>
+            <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
+          </li>
+        </ol>
       </div>
       <p class="poll-note">Unofficial citizens' poll · one vote per device · suspicious bursts are held for review before they count</p>
     </div>
@@ -260,7 +292,7 @@ const xUrl = `https://x.com/${xHandle}`;
       if (!key || ts.loading) return;
       ts.key = key; ts.loading = true; const w = window as any;
       w.onTs = () => {
-        for (const slot of ["ts", "ts-c"]) {
+        for (const slot of ["ts", "ts-c", "ts-s"]) {
           if (!document.getElementById(slot)) continue;
           ts.ids[slot] = w.turnstile.render("#" + slot, { sitekey: key, callback: (t: string) => { ts.tokens[slot] = t; }, "expired-callback": () => { ts.tokens[slot] = ""; } });
         }
@@ -380,7 +412,7 @@ const xUrl = `https://x.com/${xHandle}`;
     const showVoted = (m: string) => {
       mine = m; vf.hidden = true; step1.hidden = false; voted.hidden = false;
       votedMsg.textContent = m === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
-      document.getElementById("share-x")!.hidden = m !== "keep";
+      document.getElementById("share-rung")!.hidden = m !== "keep";
       renderPoll();
     };
     const loadPoll = async () => {
@@ -392,6 +424,29 @@ const xUrl = `https://x.com/${xHandle}`;
         tsStart(j.turnstileSiteKey);
       } catch {}
     };
+    // Join the campaign (optional email)
+    const jf = document.getElementById("join-form") as HTMLFormElement;
+    const js = document.getElementById("join-status")!;
+    jf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById("j-email") as HTMLInputElement).value.trim();
+      const consent = (document.getElementById("j-consent") as HTMLInputElement).checked;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { js.textContent = "Please enter a valid email address."; return; }
+      if (!consent) { js.textContent = "Please check the box so we can email you."; return; }
+      const btn = jf.querySelector<HTMLButtonElement>("button")!; btn.disabled = true;
+      try {
+        const r = await fetch("/api/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+          email, consent, name: (document.getElementById("j-name") as HTMLInputElement).value,
+          zip: (document.getElementById("zip") as HTMLInputElement).value.trim(), choice: mine,
+          website: (jf.elements.namedItem("website") as HTMLInputElement).value, token: tsToken("ts-s") }) });
+        tsReset("ts-s");
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { js.textContent = j.error || "Something went wrong. Please try again."; return; }
+        jf.replaceChildren(Object.assign(document.createElement("p"), { className: "joined", textContent: "You're in. Welcome to the posse! ★" }));
+      } catch { js.textContent = "Couldn't reach the server. Please try again."; }
+      finally { btn.disabled = false; }
+    });
+
     loadPoll();
     setInterval(() => { if (!document.hidden) loadPoll(); }, 20000);
     let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(drawChart); });

@@ -232,3 +232,69 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .takeoff .kicker{font:400 1.8rem/1 var(--f-script);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .bar,.btn,.sub,.eyebrow,label,h3,.col-head,.stat span,.years-badge span{font-weight:700}
 @media (max-width:600px){h1{font-size:clamp(2.2rem,11vw,3rem)}}
+
+/* Resident poll: a cream ballot set into the hero */
+.btn-outline{background:transparent;color:#003049;border-color:#003049}
+.btn-outline:hover{background:rgba(0,48,73,.08)}
+.hero .lede strong{display:block;font:400 clamp(1.35rem,3.4vw,1.75rem)/1.2 var(--f-display);color:#fff;margin-bottom:10px;letter-spacing:.005em}
+.poll{position:relative;text-align:left;background:#FDF0D5;color:#0B2231;border:2px solid #0B2231;border-top:8px solid #A61926;box-shadow:8px 8px 0 #780000;padding:22px 22px 18px;margin:8px auto 0;max-width:520px;text-shadow:none}
+.poll::before{content:"";position:absolute;inset:6px;border:1.5px dashed #C9B48C;pointer-events:none}
+.poll > *{position:relative}
+.poll-kicker{margin:0;font:400 1.5rem/1 var(--f-script);color:#A61926;transform:rotate(-3deg);transform-origin:left}
+.poll .poll-q{font:400 clamp(1.5rem,4.6vw,1.9rem)/1.1 var(--f-display);text-align:left;margin:6px 0 12px;color:#003049}
+.poll label{margin-top:4px;color:#0B2231}
+.poll input{background:#fff;color:#0B2231;border-color:#0B2231;font:700 1.2rem/1.2 var(--f-mono);letter-spacing:.2em;max-width:180px}
+.vote-btns{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.vote-btns .btn{justify-content:center;padding:17px 12px;font-size:16px}
+.poll .status{color:#3E5666;margin:8px 0 0}
+.voted-msg{font:700 1.15rem/1.3 var(--f-head);letter-spacing:.04em;margin:4px 0 12px;color:#003049}
+.voted .cta-row{justify-content:flex-start}
+.voted .btn{padding:13px 16px}
+.results{display:grid;gap:12px;margin-top:16px;padding-top:14px;border-top:2px solid #0B2231}
+.res-head{display:flex;justify-content:space-between;gap:10px;font:700 13px/1.2 var(--f-head);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+.res-n{font:400 12px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:#3E5666}
+.res-bar{height:22px;background:#9FBCCF;border:1.5px solid #0B2231;overflow:hidden}
+.res-keep{display:block;height:100%;background:#A61926;transition:width .6s ease}
+.res.empty .res-bar{background:repeating-linear-gradient(45deg,#E9DDC1 0 6px,#F4E8CC 6px 12px)}
+.res-legend{display:flex;justify-content:space-between;font:600 13px/1.4 var(--f-head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.res-legend .k b{color:#A61926}
+.res-legend .c b{color:#2E5A78}
+.poll-note{font:12px/1.45 var(--f-mono);color:#3E5666;margin:12px 0 0}
+@media (min-width:900px){.hero .wrap > .poll{max-width:500px;margin-left:0}}
+@media (max-width:600px){.poll{padding:18px 16px 14px;box-shadow:5px 5px 0 #780000}.poll input{max-width:none}.vote-btns{grid-template-columns:1fr}.voted .btn{flex:1 1 100%;justify-content:center}}
+
+/* Palm Springs: tone-on-tone breeze block and a mid-century palm */
+.alt{background-color:var(--paper-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23003049' stroke-opacity='.055' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .alt{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.05' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] .alt{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.05' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
+footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23FDF0D5' stroke-opacity='.07' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='12'/%3E%3Ccircle cx='36' cy='36' r='19'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/svg%3E")}
+.voices,.neighbor{position:relative;overflow:hidden}
+.voices > .wrap,.neighbor > .wrap{position:relative;z-index:1}
+.voices::before,.neighbor::before{content:"";position:absolute;width:300px;height:500px;background:url("/brand/palm.svg") no-repeat center/contain;opacity:.06;pointer-events:none}
+.voices::before{right:-40px;top:20px}
+.neighbor::before{left:-60px;bottom:-40px;transform:scaleX(-1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .voices::before,:root:not([data-theme="light"]) .neighbor::before{filter:invert(1);opacity:.05}}
+:root[data-theme="dark"] .voices::before,:root[data-theme="dark"] .neighbor::before{filter:invert(1);opacity:.05}
+
+/* Vote-first hero: tighten so the ballot sits near the top */
+.hero .stars{display:none}
+.hero .eyebrow{margin:0 0 14px}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem)}
+.hero p.lede{margin:16px auto 22px}
+@media (min-width:900px){
+  .hero .wrap{padding-block:44px 72px}
+  .hero .wrap > p.lede{max-width:560px}
+  .hero .lede strong{font-size:1.6rem}
+}
+@media (max-width:600px){
+  .hero .wrap{padding-block:22px 44px}
+  .hero .eyebrow{font-size:11px;margin-bottom:10px}
+  .hero h1{font-size:clamp(2rem,10vw,2.6rem)}
+  .hero h1 .small{font-size:.55em}
+  .hero .lede strong{font-size:1.25rem;margin-bottom:6px}
+  .hero p.lede{font-size:.98rem;line-height:1.45;margin:12px auto 18px}
+  .poll .poll-q{font-size:1.45rem;margin-bottom:8px}
+  .poll-kicker{font-size:1.3rem}
+  .vote-btns{grid-template-columns:1.25fr 1fr}
+  .vote-btns .btn{font-size:14px;letter-spacing:.06em;padding:16px 8px}
+}

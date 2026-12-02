@@ -15,7 +15,7 @@ const xUrl = `https://x.com/${xHandle}`;
   <div class="bar"><div class="wrap">
     <a class="brand" href="#top" aria-label="Save JWA, back to top"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
-    <nav id="site-nav"><a href="#decision">The Vote</a><a href="#history">History</a><a href="#neighbor">Neighbor</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
+    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">The Decision</a><a href="#supervisors">Supervisors</a><a href="#history">History</a></nav>
   </div></div>
 
   <header class="hero" id="top">
@@ -29,15 +29,99 @@ const xUrl = `https://x.com/${xHandle}`;
     <div class="stars">★ ★ ★ ★ ★</div>
     <p class="eyebrow"><span class="nw">Orange County, California</span> · <span class="nw">Est. 1979</span></p>
     <h1><span class="small">Save</span>John Wayne Airport</h1>
-    <p class="lede">On December 1, 2026, three supervisors voted to strip the Duke's name from our airport after 47 years. It isn't over. Stand up and be counted.</p>
-    <div class="cta-row">
-      <a class="btn btn-red" href="#act">Tell the Board</a>
-      <a class="btn btn-ghost" href="#voices">Add Your Voice</a>
+    <p class="lede"><strong>Five supervisors shouldn't decide this for three million of us.</strong> On December 1, three of them voted to strip the Duke's name from our airport without asking us. The chairman who proposed it leaves office in January. Show them what Orange County really thinks.</p>
+
+    <div class="poll" id="poll">
+      <p class="poll-kicker">The People's Vote</p>
+      <h2 class="poll-q">Should it stay John Wayne Airport?</h2>
+      <form id="vote-form" novalidate>
+        <label for="zip">Your ZIP code</label>
+        <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="92660" required />
+        <div id="ts"></div>
+        <div class="vote-btns">
+          <button type="submit" value="keep" class="btn btn-red">Keep John Wayne</button>
+          <button type="submit" value="change" class="btn btn-outline">Change it</button>
+        </div>
+        <p class="status" id="vote-status" aria-live="polite"></p>
+      </form>
+      <div class="voted" id="voted" hidden>
+        <p class="voted-msg" id="voted-msg">Your vote is counted. Thank you!</p>
+        <div class="cta-row">
+          <a class="btn btn-red" href="#voices">Add your voice ↓</a>
+          <a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a>
+        </div>
+      </div>
+      <div class="results" id="results" aria-live="polite">
+        <div class="res" data-group="oc">
+          <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
+          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
+          <div class="res-legend"><span class="k">Keep <b>0%</b></span><span class="c">Change <b>0%</b></span></div>
+        </div>
+        <div class="res" data-group="all">
+          <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
+          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
+          <div class="res-legend"><span class="k">Keep <b>0%</b></span><span class="c">Change <b>0%</b></span></div>
+        </div>
+      </div>
+      <p class="poll-note">Unofficial online poll, live results. One vote per device. "Orange County residents" counts votes from OC ZIP codes.</p>
     </div>
   </div>
   </header>
 
   <main>
+    <section id="voices" class="voices"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Make Your Voice Heard</h2>
+      <p class="sub">Tell the Board, and your neighbors, what John Wayne Airport means to you</p>
+      <div class="feed-wrap">
+        <form class="panel" id="post-form" novalidate>
+          <h3>Post a comment</h3>
+          <label for="p-name">Name</label>
+          <input id="p-name" name="name" maxlength="40" required placeholder="Jane D." autocomplete="name" />
+          <label for="p-city">City</label>
+          <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
+          <label for="p-text">Comment</label>
+          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I grew up on the harbor and waved at the Duke every summer…"></textarea>
+          <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
+          <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
+          <p class="status" id="post-status" aria-live="polite">Comments are reviewed before they appear. Keep it civil.</p>
+        </form>
+        <div>
+          <ul class="feed" id="feed" aria-live="polite"><li class="post"><p>Loading comments…</p></li></ul>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="act" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Write the Board</h2>
+      <p class="sub">One email reaches all five supervisors and goes on the public record</p>
+      <div class="act-grid">
+        <div class="panel feature">
+          <h3>1 · Email the whole Board</h3>
+          <p>Comments sent to the Board's public comment address become part of the public record and go to every supervisor.</p>
+          <div class="copybox"><code id="addr">{publicCommentEmail}</code><button class="small-btn" type="button" data-copy="addr">Copy address</button></div>
+          <label for="msg">Your message (edit it, make it yours)</label>
+          <textarea id="msg" rows="10">{emailBody}</textarea>
+          <div class="copybox" style="margin-top:12px">
+            <a class="btn btn-red" id="mailto" href={mailto} data-subject={emailSubject} data-to={publicCommentEmail}>Open in my email app</a>
+            <button class="small-btn" type="button" data-copy="msg">Copy message</button>
+          </div>
+          <p class="status" id="copy-status" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <h3>2 · Call your supervisor</h3>
+          <p>A two-minute call to your district office counts. Thank Supervisors Nguyen and Wagner. Ask the other three to reconsider.</p>
+          <a href="#supervisors">See phone numbers ↑</a>
+        </div>
+        <div class="panel">
+          <h3>3 · Show up and speak</h3>
+          <p>Regular Board meetings are usually the 2nd and 4th Tuesdays at 9:30 a.m., 400 W. Civic Center Dr., Santa Ana. Anyone can speak during public comment.</p>
+          <a href={meetingScheduleUrl} target="_blank" rel="noopener">Meeting schedule →</a>
+        </div>
+      </div>
+    </div></section>
+
     <section id="decision"><div class="wrap">
       <div class="rule">★</div>
       <h2>What the Board Did</h2>
@@ -137,59 +221,6 @@ const xUrl = `https://x.com/${xHandle}`;
       </div>
     </section>
 
-    <section id="act" class="alt"><div class="wrap">
-      <div class="rule">★</div>
-      <h2>Saddle Up</h2>
-      <p class="sub">Three things you can do today</p>
-      <div class="act-grid">
-        <div class="panel feature">
-          <h3>1 · Email the whole Board</h3>
-          <p>Comments sent to the Board's public comment address become part of the public record and go to every supervisor.</p>
-          <div class="copybox"><code id="addr">{publicCommentEmail}</code><button class="small-btn" type="button" data-copy="addr">Copy address</button></div>
-          <label for="msg">Your message (edit it, make it yours)</label>
-          <textarea id="msg" rows="10">{emailBody}</textarea>
-          <div class="copybox" style="margin-top:12px">
-            <a class="btn btn-red" id="mailto" href={mailto} data-subject={emailSubject} data-to={publicCommentEmail}>Open in my email app</a>
-            <button class="small-btn" type="button" data-copy="msg">Copy message</button>
-          </div>
-          <p class="status" id="copy-status" aria-live="polite"></p>
-        </div>
-        <div class="panel">
-          <h3>2 · Call your supervisor</h3>
-          <p>A two-minute call to your district office counts. Thank Supervisors Nguyen and Wagner. Ask the other three to reconsider.</p>
-          <a href="#supervisors">See phone numbers ↑</a>
-        </div>
-        <div class="panel">
-          <h3>3 · Show up and speak</h3>
-          <p>Regular Board meetings are usually the 2nd and 4th Tuesdays at 9:30 a.m., 400 W. Civic Center Dr., Santa Ana. Anyone can speak during public comment.</p>
-          <a href={meetingScheduleUrl} target="_blank" rel="noopener">Meeting schedule →</a>
-        </div>
-      </div>
-    </div></section>
-
-    <section id="voices"><div class="wrap">
-      <div class="rule">★</div>
-      <h2>Voices from the Range</h2>
-      <p class="sub">What John Wayne Airport means to you</p>
-      <div class="feed-wrap">
-        <form class="panel" id="post-form" novalidate>
-          <h3>Post a comment</h3>
-          <label for="p-name">Name</label>
-          <input id="p-name" name="name" maxlength="40" required placeholder="Jane D." autocomplete="name" />
-          <label for="p-city">City</label>
-          <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
-          <label for="p-text">Comment</label>
-          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I grew up on the harbor and waved at the Duke every summer…"></textarea>
-          <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
-          <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
-          <p class="status" id="post-status" aria-live="polite">Comments are reviewed before they appear. Keep it civil.</p>
-        </form>
-        <div>
-          <ul class="feed" id="feed" aria-live="polite"><li class="post"><p>Loading comments…</p></li></ul>
-        </div>
-      </div>
-    </div></section>
-
     <section class="alt"><div class="wrap">
       <div class="x-card">
         <div class="stars">★ ★ ★</div>
@@ -214,6 +245,66 @@ const xUrl = `https://x.com/${xHandle}`;
     menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
     nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+    // Resident poll
+    type Totals = { all: { keep: number; change: number }; oc: { keep: number; change: number } };
+    const vf = document.getElementById("vote-form") as HTMLFormElement;
+    const vs = document.getElementById("vote-status")!;
+    const voted = document.getElementById("voted")!;
+    const votedMsg = document.getElementById("voted-msg")!;
+    let tsToken = "";
+    let tsWidget: unknown = null;
+    const showTotals = (t: Totals) => {
+      for (const g of ["oc", "all"] as const) {
+        const box = document.querySelector<HTMLElement>(`.res[data-group="${g}"]`)!;
+        const { keep, change } = t[g]; const n = keep + change;
+        const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
+        box.querySelector<HTMLElement>(".res-n")!.textContent = `${n.toLocaleString()} vote${n === 1 ? "" : "s"}`;
+        box.querySelector<HTMLElement>(".res-keep")!.style.width = n ? `${kp}%` : "0%";
+        box.querySelector(".k b")!.textContent = `${kp}%`;
+        box.querySelector(".c b")!.textContent = `${cp}%`;
+        box.classList.toggle("empty", !n);
+      }
+    };
+    const showVoted = (mine: string) => {
+      vf.hidden = true; voted.hidden = false;
+      votedMsg.textContent = mine === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
+      document.getElementById("share-x")!.hidden = mine !== "keep";
+    };
+    const loadPoll = async () => {
+      try {
+        const r = await fetch("/api/vote"); if (!r.ok) return;
+        const j = await r.json();
+        showTotals(j.totals);
+        if (j.mine) showVoted(j.mine);
+        else if (j.turnstileSiteKey && !tsWidget) {
+          const w = window as any;
+          w.onTs = () => { tsWidget = w.turnstile.render("#ts", { sitekey: j.turnstileSiteKey, appearance: "interaction-only", callback: (t: string) => { tsToken = t; } }); };
+          const sc = document.createElement("script");
+          sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit"; sc.async = true;
+          document.head.append(sc); tsWidget = true;
+        }
+      } catch {}
+    };
+    loadPoll();
+    setInterval(() => { if (!document.hidden) loadPoll(); }, 30000);
+    vf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const choice = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value || "keep";
+      const zipEl = document.getElementById("zip") as HTMLInputElement;
+      const zip = zipEl.value.trim();
+      if (!/^\d{5}$/.test(zip)) { vs.textContent = "Enter your 5-digit ZIP code first."; zipEl.focus(); return; }
+      vf.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      vs.textContent = "Counting your vote…";
+      try {
+        const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ choice, zip, token: tsToken }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.totals) showTotals(j.totals);
+        if (r.ok || r.status === 409) { vs.textContent = ""; showVoted(j.mine || choice); if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!"; return; }
+        vs.textContent = j.error || "Something went wrong. Please try again.";
+      } catch { vs.textContent = "Couldn't reach the server. Please try again."; }
+      finally { vf.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+    });
 
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;

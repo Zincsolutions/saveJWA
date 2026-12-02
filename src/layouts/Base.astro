@@ -3,7 +3,7 @@ import "../styles/global.css";
 interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = "Save John Wayne Airport",
-  description = "On Dec 1, 2026, the Orange County Board of Supervisors voted 3-2 to remove John Wayne's name from the county airport. Tell the Board to keep it.",
+  description = "Three supervisors voted to take John Wayne's name off Orange County's airport. Residents never got a say. Cast your vote and tell the Board to keep it.",
   noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);

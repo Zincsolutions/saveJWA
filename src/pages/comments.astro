@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+import { xHandle } from "../data/site";
+const xUrl = `https://x.com/${xHandle}`;
+---
+<Base
+  title="Comments on Renaming John Wayne Airport | Save John Wayne Airport"
+  description="Read what Orange County residents are saying about the Board's 3–2 vote to rename John Wayne Airport, share your own memories of the Duke, and like the comments you agree with."
+>
+  <div class="bar"><div class="wrap">
+    <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav id="site-nav"><a href="/#poll">Vote</a><a href="/comments">Comments</a><a href="/#act">Write the Board</a><a href="/#decision">How They Voted</a><a href="/results">Results</a><a href="/#faq">Q&amp;A</a></nav>
+  </div></div>
+
+  <main>
+    <header class="cpage-hero"><div class="wrap">
+      <a class="r-back" href="/">&larr; Back to the homepage</a>
+      <p class="eyebrow">Make your voice heard</p>
+      <h1>What Orange County is saying</h1>
+      <p>They decided without hearing from you. Share your view or a memory of the Duke, and like the comments you agree with.</p>
+    </div></header>
+
+    <section class="voices"><div class="wrap">
+      <div class="feed-wrap">
+        <form class="panel" id="post-form" novalidate>
+          <h3>Post a comment</h3>
+          <label for="p-name">Name</label>
+          <input id="p-name" name="name" maxlength="40" required placeholder="Jane D." autocomplete="name" />
+          <label for="p-city">City</label>
+          <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
+          <label for="p-text">Comment</label>
+          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I grew up on the harbor and waved at the Duke every summer…"></textarea>
+          <div id="ts-c"></div>
+          <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
+          <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
+          <p class="status" id="post-status" aria-live="polite">Keep it civil. Comments with profanity, personal info or threats are held for review.</p>
+        </form>
+        <div>
+          <div class="c-tools">
+            <div class="c-sort" id="c-sort" role="group" aria-label="Sort comments">
+              <button type="button" data-sort="new" aria-pressed="true">Newest</button><button type="button" data-sort="top" aria-pressed="false">Most liked</button>
+            </div>
+            <span class="c-count" id="c-count"></span>
+          </div>
+          <ul class="feed" id="feed" aria-live="polite"><li class="post loading"><p>Loading comments…</p></li></ul>
+          <button type="button" class="btn btn-outline c-more" id="c-more" hidden>Show more comments</button>
+        </div>
+      </div>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap">
+    <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
+    <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
+    <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
+  </div></footer>
+
+  <script>
+    import { initComments } from "../scripts/comments";
+    const menuBtn = document.getElementById("menu-btn")!;
+    const nav = document.getElementById("site-nav")!;
+    const setMenu = (open: boolean) => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    const track = (event: string, props: Record<string, unknown> = {}) => { try { (window as any).posthog?.capture(event, props); } catch {} };
+
+    // Optional invisible bot check (only when a Turnstile site key is configured).
+    let tsId: string | undefined; let tsTok = ""; let tsLoading = false;
+    const tsStart = (key: string | null) => {
+      if (!key || tsLoading) return; tsLoading = true; const w = window as any;
+      w.onTs = () => { tsId = w.turnstile.render("#ts-c", { sitekey: key, callback: (t: string) => { tsTok = t; }, "expired-callback": () => { tsTok = ""; } }); };
+      const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit"; sc.async = true; document.head.append(sc);
+    };
+    initComments({
+      feed: document.getElementById("feed")!, form: document.getElementById("post-form") as HTMLFormElement,
+      status: document.getElementById("post-status")!, limit: 20, paged: true,
+      sortEl: document.getElementById("c-sort"), moreBtn: document.getElementById("c-more") as HTMLButtonElement,
+      countEl: document.getElementById("c-count"),
+      token: () => tsTok, resetToken: () => { tsTok = ""; const w = window as any; if (w.turnstile && tsId) w.turnstile.reset(tsId); },
+      onSiteKey: tsStart, track,
+    });
+  </script>
+</Base>

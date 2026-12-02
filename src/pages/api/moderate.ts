@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { bustCache, cfEnv, clean } from "../../lib";
+import { bustComments, cfEnv, clean } from "../../lib";
 import { checkModeration } from "../../notify";
 
 export const prerender = false;
@@ -44,7 +44,7 @@ export const POST: APIRoute = async ({ request }) => {
   const status = q.a === "approve" ? "approved" : "rejected";
   const r = await cfEnv.DB.prepare("UPDATE comments SET status = ? WHERE id = ?").bind(status, q.id).run();
   if (!r.meta.changes) return page("Not found", `<h1>That comment was deleted.</h1>`, 404);
-  await bustCache("comments");
+  await bustComments();
   return page("Done", `<h1>${status === "approved" ? "Approved. It's live on the site now." : "Rejected. It won't appear on the site."}</h1>
     <p><a href="/#voices">See the comment feed</a> · <a href="/admin">Admin page</a></p>`);
 };

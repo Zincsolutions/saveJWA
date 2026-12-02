@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { bustCache, cfEnv, json, readJson, adminGuard } from "../../lib";
+import { bustComments, cfEnv, json, readJson, adminGuard } from "../../lib";
 
 export const prerender = false;
 
@@ -22,6 +22,6 @@ export const POST: APIRoute = async ({ request }) => {
   } else if (action === "approve" || action === "reject") {
     await cfEnv.DB.prepare("UPDATE comments SET status = ? WHERE id = ?").bind(action === "approve" ? "approved" : "rejected", id).run();
   } else return json({ error: "Unknown action." }, 400);
-  await bustCache("comments");
+  await bustComments();
   return json({ ok: true });
 };

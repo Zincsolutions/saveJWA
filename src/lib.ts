@@ -94,3 +94,8 @@ export async function verifyTurnstile(token: string, ip: string) {
     return null; // Cloudflare unreachable: let the vote through unverified rather than block everyone
   }
 }
+
+// Clear the first pages of the comment feed (the ones people see right away) after a change.
+export async function bustComments() {
+  await Promise.all(["new:0:5", "new:0:20", "top:0:5", "top:0:20"].map((k) => bustCache(`comments:${k}`)));
+}

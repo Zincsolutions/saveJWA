@@ -490,3 +490,18 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .post .like{margin-top:8px;display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border:1px solid #D5DCE2;border-radius:999px;background:#fff;color:#4A4A4A;font:600 13px/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .post .like:hover{border-color:#A61926;color:#A61926}
 .post .like.on{background:#FBEFF0;border-color:#E3A9AE;color:#A61926;cursor:default}
+
+/* Comments: no inner scroll box on the homepage; full list on /comments */
+.voices .feed{max-height:none;overflow:visible}
+.all-comments{margin:16px 0 0;text-align:center}
+.cpage-hero{background:#003049;color:#FDF0D5;text-align:center}
+.cpage-hero .wrap{padding-block:28px 36px}
+.cpage-hero h1{font:400 clamp(2rem,5vw,3.2rem)/1.05 var(--f-display);margin:6px 0 10px;color:#FDF0D5}
+.cpage-hero p{margin:0 auto;max-width:46ch;color:#B9CCD9}
+.c-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.c-sort{display:inline-flex;border:1.5px solid #003049;border-radius:999px;overflow:hidden}
+.c-sort button{border:0;background:#fff;color:#003049;font:700 13px/1 var(--f-head);letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
+.c-sort button[aria-pressed="true"]{background:#003049;color:#fff}
+.c-count{font:400 13px/1 var(--f-mono);color:var(--ink-soft)}
+.c-more{display:block;margin:18px auto 0}
+.c-more[hidden],.all-comments[hidden]{display:none!important}

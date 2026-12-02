@@ -1,15 +1,24 @@
 import type { APIRoute } from "astro";
 import { notifyNewComment } from "../../notify";
 import { holdReason } from "../../moderation";
-import { bustCache, cached, verifyTurnstile, cfEnv, json, hashIp, clean, readJson } from "../../lib";
+import { bustComments, cached, verifyTurnstile, cfEnv, json, hashIp, clean, readJson } from "../../lib";
 
 export const prerender = false;
 
-export const GET: APIRoute = async () => {
-  const comments = await cached("comments", 15, async () => (await cfEnv.DB.prepare(
-    "SELECT id, name, city, body, likes, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 100",
-  ).all()).results);
-  return json({ comments });
+export const GET: APIRoute = async ({ url }) => {
+  // Paged feed. sort=new (default) or top (most liked); limit up to 30; offset capped to keep reads small.
+  const sort = url.searchParams.get("sort") === "top" ? "top" : "new";
+  const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+  const offset = Math.min(3000, Math.max(0, Number(url.searchParams.get("offset")) || 0));
+  const order = sort === "top" ? "likes DESC, created_at DESC, id DESC" : "created_at DESC, id DESC";
+  const data = await cached(`comments:${sort}:${offset}:${limit}`, 15, async () => {
+    const rows = (await cfEnv.DB.prepare(
+      `SELECT id, name, city, body, likes, created_at FROM comments WHERE status = 'approved' ORDER BY ${order} LIMIT ? OFFSET ?`,
+    ).bind(limit + 1, offset).all()).results;
+    const total = (await cfEnv.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE status = 'approved'").first<{ n: number }>())?.n ?? 0;
+    return { comments: rows.slice(0, limit), more: rows.length > limit, total };
+  });
+  return json({ ...data, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
 };
 
 export const POST: APIRoute = async ({ request }) => {
@@ -44,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
   const status = cfEnv.AUTO_APPROVE === "true" && !flagged ? "approved" : "pending";
   const ins = await cfEnv.DB.prepare("INSERT INTO comments (name, city, body, status, ip_hash) VALUES (?, ?, ?, ?, ?)")
     .bind(name, city, body, status, ipHash).run();
-  if (status === "approved") await bustCache("comments");
+  if (status === "approved") await bustComments();
   if (status === "pending") await notifyNewComment({ id: Number(ins.meta.last_row_id), name, city, body });
   return json({ status }, 201);
 };

@@ -15,7 +15,7 @@ const xUrl = `https://x.com/${xHandle}`;
   <div class="bar"><div class="wrap">
     <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
-    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Voices</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="/results">Results</a><a href="#history">History</a><a href="#faq">Q&amp;A</a></nav>
+    <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Comments</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="/results">Results</a><a href="#history">History</a><a href="#faq">Q&amp;A</a></nav>
   </div></div>
 
   <header class="hero" id="top">
@@ -132,6 +132,7 @@ const xUrl = `https://x.com/${xHandle}`;
         </form>
         <div>
           <ul class="feed" id="feed" aria-live="polite"><li class="post loading"><p>Loading comments…</p></li></ul>
+          <p class="all-comments" id="all-comments" hidden><a class="btn btn-outline" href="/comments">Read all <span id="c-count"></span> &rarr;</a></p>
         </div>
       </div>
     </div></section>
@@ -319,6 +320,7 @@ const xUrl = `https://x.com/${xHandle}`;
     heroImg.addEventListener("load", placeHero);
     new ResizeObserver(placeHero).observe(pollEl);
 
+    import { initComments } from "../scripts/comments";
     // Mobile menu
     const menuBtn = document.getElementById("menu-btn")!;
     const nav = document.getElementById("site-nav")!;
@@ -491,84 +493,13 @@ const xUrl = `https://x.com/${xHandle}`;
       });
     });
 
-    // Comment feed
-    type Comment = { id: number; name: string; city: string | null; body: string; likes?: number; created_at: string };
-    // Which comments this device liked (for the button state only; the server enforces one like per device).
-    const likedKey = "jwa-liked";
-    const liked = new Set<number>((() => { try { return JSON.parse(localStorage.getItem(likedKey) || "[]"); } catch { return []; } })());
-    const saveLiked = () => { try { localStorage.setItem(likedKey, JSON.stringify([...liked].slice(-500))); } catch {} };
-    const likeBtn = (c: Comment) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "like";
-      let n = Math.max(c.likes ?? 0, liked.has(c.id) ? 1 : 0); // feed is cached ~15s, so never show 0 on a liked comment
-      const paint = () => {
-        const on = liked.has(c.id);
-        b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-        b.textContent = `${on ? "♥" : "♡"} ${on ? "Liked" : "Like"}${n ? ` · ${n.toLocaleString()}` : ""}`;
-      };
-      paint();
-      b.addEventListener("click", async () => {
-        if (liked.has(c.id)) return;
-        liked.add(c.id); n += 1; paint(); saveLiked(); b.disabled = true;
-        try {
-          const r = await fetch("/api/like", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id }) });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok) { n = j.likes ?? n; track("comment_liked"); }
-          else { liked.delete(c.id); n -= 1; saveLiked(); b.title = j.error || "Couldn't save your like. Try again."; }
-        } catch { liked.delete(c.id); n -= 1; saveLiked(); }
-        paint(); b.disabled = false;
-      });
-      return b;
-    };
-    const feed = document.getElementById("feed")!;
-    const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    const render = (items: Comment[]) => {
-      feed.replaceChildren();
-      if (!items.length) {
-        const li = document.createElement("li"); li.className = "post";
-        li.innerHTML = "<p><strong>Be the first to speak up.</strong> Tell your neighbors, and the Board, why the name matters to you.</p>";
-        feed.append(li); return;
-      }
-      for (const c of items) {
-        const li = document.createElement("li"); li.className = "post";
-        const h = document.createElement("header");
-        const who = document.createElement("span"); who.textContent = c.name + (c.city ? ` · ${c.city}` : "");
-        const tm = document.createElement("time"); tm.dateTime = c.created_at; tm.textContent = fmt(c.created_at);
-        h.append(who, tm);
-        const p = document.createElement("p"); p.textContent = c.body;
-        li.append(h, p, likeBtn(c)); feed.append(li);
-      }
-    };
-    const load = async () => {
-      try {
-        const r = await fetch("/api/comments");
-        if (!r.ok) throw new Error(String(r.status));
-        render((await r.json()).comments);
-      } catch {
-        if (feed.children.length && !feed.querySelector(".loading")) return; // keep what's already shown
-        feed.innerHTML = '<li class="post"><p>Comments are busy loading right now. Try again in a minute.</p></li>';
-      }
-    };
-    load();
-    let feedTicks = 0; const feedTimer = setInterval(() => { if (document.hidden) return; if (++feedTicks > 5) return clearInterval(feedTimer); load(); }, 120000);
-
-    const form = document.getElementById("post-form") as HTMLFormElement;
-    const ps = document.getElementById("post-status")!;
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      if (!data.name?.trim() || !data.body?.trim()) { ps.textContent = "Please add your name and a comment."; return; }
-      const btn = form.querySelector("button")!; btn.disabled = true;
-      try {
-        const r = await fetch("/api/comments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, token: tsToken("ts-c") }) });
-        tsReset("ts-c");
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) { ps.textContent = j.error || "Something went wrong. Please try again."; return; }
-        (form.elements.namedItem("body") as HTMLTextAreaElement).value = "";
-        track("comment_submitted");
-        ps.textContent = j.status === "approved" ? "Posted. Thank you!" : "Thanks! Your comment will appear once it's reviewed.";
-        if (j.status === "approved") load();
-      } catch { ps.textContent = "Couldn't reach the server. Please try again."; }
-      finally { btn.disabled = false; }
+    // Comment feed (shared with /comments): up to 20 newest here; the "Read all" link appears only when there are more.
+    const comments = initComments({
+      feed: document.getElementById("feed")!, form: document.getElementById("post-form") as HTMLFormElement,
+      status: document.getElementById("post-status")!, limit: 20, paged: false,
+      countEl: document.getElementById("c-count"), allLink: document.getElementById("all-comments"),
+      token: () => tsToken("ts-c"), resetToken: () => tsReset("ts-c"), track,
     });
+    let feedTicks = 0; const feedTimer = setInterval(() => { if (document.hidden) return; if (++feedTicks > 5) return clearInterval(feedTimer); comments.reload(); }, 120000);
   </script>
 </Base>

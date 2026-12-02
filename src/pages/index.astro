@@ -35,14 +35,14 @@ const xUrl = `https://x.com/${xHandle}`;
     </div>
     <div class="poll" id="poll">
       <p class="poll-kicker">Vote now</p>
-      <h2 class="poll-q">Should it stay John Wayne Airport?</h2>
-      <p class="poll-sub">Nobody asked Orange County. So we're asking. Cast the vote they never gave you.</p>
+      <h2 class="poll-q">Should John Wayne Airport be renamed Orange County Airport?</h2>
+      <p class="poll-sub">On Dec. 1 the Board voted Yes, 3 to 2. Nobody asked Orange County. Now you vote on the same question.</p>
       <div class="vote-btns" id="step1">
-        <button type="button" data-choice="keep" class="btn btn-red">Yes, keep John Wayne</button>
-        <button type="button" data-choice="change" class="btn btn-outline">No, change it</button>
+        <button type="button" data-choice="keep" class="btn btn-red"><span class="btn-big">No</span> Keep it John Wayne Airport</button>
+        <button type="button" data-choice="change" class="btn btn-outline"><span class="btn-big">Yes</span> Rename it Orange County Airport</button>
       </div>
       <form id="vote-form" hidden novalidate>
-        <p class="picked">Your answer: <b id="picked"></b> <button type="button" class="repick" id="repick">change</button></p>
+        <p class="picked">Your answer: <b id="picked"></b> <button type="button" class="repick" id="repick">pick again</button></p>
         <label for="zip">Last step: your ZIP code</label>
         <div class="zip-row">
           <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="92660" required />
@@ -57,13 +57,13 @@ const xUrl = `https://x.com/${xHandle}`;
         <div class="res-top"><p class="res-title">Live results</p><a class="res-more" href="/results">Full results &rarr;</a></div>
         <div class="res" data-group="oc">
           <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
         <div class="res" data-group="all">
           <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row keep"><span class="res-lbl">No, keep John Wayne</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row change"><span class="res-lbl">Yes, rename it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
       </div>
       <div class="voted" id="voted" hidden>
@@ -100,7 +100,7 @@ const xUrl = `https://x.com/${xHandle}`;
           </li>
           <li class="rung" id="share-rung">
             <h3><span>4</span>Spread the word</h3>
-            <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
+            <div class="cta-row"><a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted NO on renaming John Wayne Airport. The Board never asked Orange County, so vote on the same question here:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a></div>
           </li>
         </ol>
         <p class="hub-out"><a href="#decision">Keep reading: how it happened &darr;</a></p>
@@ -358,18 +358,18 @@ const xUrl = `https://x.com/${xHandle}`;
           const small = document.createElement("small"); small.textContent = `${pct}%`;
           row.querySelector(".res-pct")!.append(big, small);
         };
-        set("yes", keep, kp); set("no", change, cp);
+        set("keep", keep, kp); set("change", change, cp);
       }
     };
     step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => b.addEventListener("click", () => {
       choice = b.dataset.choice!;
-      document.getElementById("picked")!.textContent = choice === "keep" ? "Keep John Wayne" : "Change it";
+      document.getElementById("picked")!.textContent = choice === "keep" ? "No, keep it John Wayne Airport" : "Yes, rename it Orange County Airport";
       step1.hidden = true; vf.hidden = false; (document.getElementById("zip") as HTMLInputElement).focus();
     }));
     document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
     const showVoted = (m: string) => {
       mine = m; step1.hidden = true; vf.hidden = true; voted.hidden = false; votedMsg.hidden = false;
-      votedMsg.textContent = m === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
+      votedMsg.textContent = m === "keep" ? "You voted No: keep it John Wayne Airport. Thank you!" : "Your Yes vote is counted. Thank you!";
       document.getElementById("share-rung")!.hidden = m !== "keep";
     };
     const loadPoll = async () => {

@@ -100,5 +100,5 @@ export const faqs: { q: string; a: string }[] = [
   { q: "Can the renaming still be stopped?",
     a: "The Board can revisit its own decisions, and a new supervisor takes Chaffee's seat in January 2027. On the same day as the vote, U.S. Rep. Ken Calvert introduced a federal bill to require the \"John Wayne Airport\" name for all federal purposes. Residents can email all five supervisors at response@ocgov.com, call their offices, and speak during public comment at Board meetings." },
   { q: "How can I tell the Board to keep the name John Wayne Airport?",
-    a: "Vote in the residents' poll on this page, then email the Board at response@ocgov.com or call your supervisor. Every supervisor's phone number is listed in the How They Voted section above." },
+    a: "Vote in the residents' poll on this page. It asks the same question the Board voted on: No keeps the name John Wayne Airport, Yes renames it Orange County Airport. Then email the Board at response@ocgov.com or call your supervisor. Every supervisor's phone number is listed in the How They Voted section above." },
 ];

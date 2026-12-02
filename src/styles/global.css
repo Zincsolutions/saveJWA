@@ -29,8 +29,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* Top bar */
 .bar{position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.08);background:var(--navy);color:var(--on-dark);font:600 13px/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase}
-.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;position:relative}
-.bar .brand{font-size:15px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px;position:relative}
+.bar .brand{display:block;line-height:0}
+.bar .brand img{height:44px;width:auto;display:block}
+@media (max-width:600px){.bar .brand img{height:38px}}
 .bar a{color:var(--on-dark);text-decoration:none}
 .bar nav{display:flex;gap:22px}
 .bar nav a{padding-block:4px;border-bottom:2px solid transparent}

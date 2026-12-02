@@ -15,7 +15,7 @@ const xUrl = `https://x.com/${xHandle}`;
   <div class="bar"><div class="wrap">
     <a class="brand" href="#top" aria-label="Save JWA, back to top"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
-    <nav id="site-nav"><a href="#decision">The Vote</a><a href="#history">History</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
+    <nav id="site-nav"><a href="#decision">The Vote</a><a href="#history">History</a><a href="#neighbor">Neighbor</a><a href="#supervisors">Supervisors</a><a href="#act">Take Action</a><a href="#voices">Voices</a></nav>
   </div></div>
 
   <header class="hero" id="top">
@@ -67,6 +67,37 @@ const xUrl = `https://x.com/${xHandle}`;
         <a href={sources.ocairHistory.url} target="_blank" rel="noopener">{sources.ocairHistory.label}</a> ·
         <a href={sources.ocairStatue.url} target="_blank" rel="noopener">{sources.ocairStatue.label}</a> ·
         <a href={sources.wikipedia.url} target="_blank" rel="noopener">{sources.wikipedia.label}</a></p>
+    </div></section>
+
+    <section id="neighbor" class="neighbor"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Our Neighbor, the Duke</h2>
+      <p class="sub">Before he was an airport, he was a Newport Beach local</p>
+      <div class="postcards">
+        <article class="postcard">
+          <div class="pc-head">Greetings from Newport Harbor</div>
+          <div class="pc-body">
+            <h3>A waterfront home</h3>
+            <p>John Wayne made his home on the water in Newport Beach. Longtime residents still remember him waving from his lawn to the boats passing by.</p>
+          </div>
+        </article>
+        <article class="postcard">
+          <div class="pc-head">Moored in the Harbor</div>
+          <div class="pc-body">
+            <h3>The Wild Goose</h3>
+            <p>In 1962 he bought the <em>Wild Goose</em>, a 136-foot World War II Navy minesweeper turned yacht. His last cruise aboard was in April 1979. She still sails out of Newport Beach today.</p>
+          </div>
+        </article>
+        <article class="postcard">
+          <div class="pc-head">Corona del Mar, Calif.</div>
+          <div class="pc-body">
+            <h3>Resting at home</h3>
+            <p>He is buried at Pacific View Memorial Park in Corona del Mar, and the city named John Wayne Park on Cliff Drive in his honor. In June 1979, the County put his name on our airport.</p>
+          </div>
+        </article>
+      </div>
+      <p class="neighbor-ask">Did the Duke ever wave back at you? <a href="#voices">Share your story ↓</a></p>
+      <p class="src" style="text-align:center">Sources: <a href="https://johnwayne.com/journal/heritage/dukes-wild-goose-days/" target="_blank" rel="noopener">John Wayne Enterprises</a> · <a href="https://www.thelog.com/local/john-wayne-the-local-legends-life-on-set-and-on-the-bay/" target="_blank" rel="noopener">The Log</a> · <a href="https://www.ocair.com/about/news-info/jwa-overview/history/" target="_blank" rel="noopener">OC Airport history</a></p>
     </div></section>
 
     <section id="supervisors"><div class="wrap">
@@ -148,7 +179,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <label for="p-city">City</label>
           <input id="p-city" name="city" maxlength="40" placeholder="Newport Beach" />
           <label for="p-text">Comment</label>
-          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I've flown out of JWA for 30 years…"></textarea>
+          <textarea id="p-text" name="body" rows="4" maxlength="500" required placeholder="I grew up on the harbor and waved at the Duke every summer…"></textarea>
           <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="p-web">Website</label><input id="p-web" name="website" tabindex="-1" autocomplete="off" /></div>
           <p style="margin-top:14px"><button class="btn btn-ink" type="submit">Post</button></p>
           <p class="status" id="post-status" aria-live="polite">Comments are reviewed before they appear. Keep it civil.</p>

@@ -9,6 +9,10 @@ export const sources = {
     label: "Fox News",
     url: "https://www.foxnews.com/entertainment/john-wayne-airport-renamed-after-orange-county-board-vote",
   },
+  foxEthan: {
+    label: "Fox News, Dec 2, 2026",
+    url: "https://www.foxnews.com/media/john-wayne-son-disappointed-orange-county-votes-strip-actor-name-airport",
+  },
   board: { label: "board.oc.gov", url: "https://board.oc.gov/about-board" },
   ocairHistory: { label: "OC Airport history", url: "https://www.ocair.com/about/news-info/jwa-overview/history/" },
   ocairStatue: { label: "John Wayne statue", url: "https://www.ocair.com/about/news-info/jwa-overview/john-wayne-statue" },
@@ -98,7 +102,7 @@ export const faqs: { q: string; a: string }[] = [
   { q: "Why did the Board vote to remove John Wayne's name?",
     a: "Chaffee said the name \"doesn't identify the county\" and he wanted to promote the county. Foley said \"no one knows who John Wayne is anymore.\" Sarmiento said his constituents find the name painful because of Wayne's views on race. Chaffee also pointed to the 2028 Olympics as a chance to promote the region to international travelers. The airport told supervisors the full cost of the change has not yet been determined." },
   { q: "What did John Wayne's family say about the vote?",
-    a: "Ethan Wayne, the actor's son and president of John Wayne Enterprises, said in a statement on John Wayne's official X account: \"While we are disappointed, we recognize that the decision rests with the Board.\" He added that the family will continue to celebrate his father's life and preserve his legacy, including the work of the John Wayne Cancer Foundation." },
+    a: "Ethan Wayne, the actor's son and president of John Wayne Enterprises, said in a statement on John Wayne's official X account: \"While we are disappointed, we recognize that the decision rests with the Board.\" He added that the family will continue to celebrate his father's life and preserve his legacy, including the work of the John Wayne Cancer Foundation. On Fox News on Dec. 2, he said: \"I don't believe that his legacy ever depended on the name of an airport or a rotating crew that can bestow an honor and then take it away.\" He also pointed to Supervisor Janet Nguyen, who, he said, noted that 97% of the thousands of public comments the Board received supported keeping the John Wayne name." },
   { q: "How much will renaming John Wayne Airport cost?",
     a: "No one knows yet. At the Dec. 1 meeting, the assistant airport director told supervisors the full cost of changing the name has not been determined. Supervisor Janet Nguyen questioned the cost and rejected the claim that it would be insignificant." },
   { q: "When was the airport named after John Wayne?",
@@ -114,6 +118,7 @@ export const faqs: { q: string; a: string }[] = [
 // "In the news": real coverage only. Newest first; add new items at the top.
 // date: ISO day when the article's URL or page shows it; otherwise leave it out.
 export const news: { outlet: string; title: string; url: string; date?: string }[] = [
+  { outlet: "Fox News", title: "John Wayne's son 'disappointed' by vote to rename Orange County airport", url: "https://www.foxnews.com/media/john-wayne-son-disappointed-orange-county-votes-strip-actor-name-airport", date: "2026-12-02" },
   { outlet: "Daily Herald", title: "Orange County will take John Wayne's name off its airport", url: "https://www.dailyherald.com/2026/12/02/orange-county-john-wayne-airport/", date: "2026-12-02" },
   { outlet: "Travelers Today", title: "John Wayne Airport Will Become Orange County Airport Again After Supervisors Vote to Drop the Actor's Name", url: "https://www.travelerstoday.com/articles/61580/20261202/john-wayne-airport-will-become-orange-county-airport-again-after-supervisors-vote-drop-actors.htm", date: "2026-12-02" },
   { outlet: "The Spokesman-Review", title: "John Wayne Airport to drop name after county board votes 3-2", url: "https://www.spokesman.com/stories/2026/dec/01/john-wayne-airport-to-drop-name-after-county-board/", date: "2026-12-01" },

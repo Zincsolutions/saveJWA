@@ -17,6 +17,20 @@ async function totals() {
   return t;
 }
 
+async function history() {
+  const { results } = await cfEnv.DB.prepare(
+    "SELECT strftime('%Y-%m-%dT%H:00:00Z', created_at) AS h, choice, is_oc, COUNT(*) AS n FROM votes GROUP BY h, choice, is_oc ORDER BY h",
+  ).all<{ h: string; choice: string; is_oc: number; n: number }>();
+  const byHour = new Map<string, { h: string; k: number; c: number; ok: number; oc: number }>();
+  for (const r of results) {
+    const row = byHour.get(r.h) || { h: r.h, k: 0, c: 0, ok: 0, oc: 0 };
+    if (r.choice === "keep") { row.k += r.n; if (r.is_oc) row.ok += r.n; }
+    else { row.c += r.n; if (r.is_oc) row.oc += r.n; }
+    byHour.set(r.h, row);
+  }
+  return [...byHour.values()];
+}
+
 function voterIdFrom(request: Request) {
   const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)jwa_voter=([a-f0-9-]{36})/);
   return m ? m[1] : null;
@@ -29,7 +43,7 @@ export const GET: APIRoute = async ({ request }) => {
     const row = await cfEnv.DB.prepare("SELECT choice FROM votes WHERE voter_id = ?").bind(id).first<{ choice: string }>();
     mine = row?.choice ?? null;
   }
-  return json({ totals: await totals(), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
+  return json({ totals: await totals(), history: await history(), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
 };
 
 export const POST: APIRoute = async ({ request }) => {

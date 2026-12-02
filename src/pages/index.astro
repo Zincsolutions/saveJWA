@@ -32,12 +32,25 @@ const xUrl = `https://x.com/${xHandle}`;
     <p class="lede"><strong>Five supervisors shouldn't decide this for three million of us.</strong> On December 1, three of them voted to strip the Duke's name from our airport without asking us. The chairman who proposed it leaves office in January. Show them what Orange County really thinks.</p>
 
     <div class="poll" id="poll">
-      <p class="poll-kicker">Vote now</p>
+      <div class="pm-top"><span class="pm-live"><i></i>Live poll</span><span class="pm-vol" id="pm-vol">0 votes</span></div>
       <h2 class="poll-q">Should it stay John Wayne Airport?</h2>
       <p class="poll-sub">The Board never asked Orange County. So we're asking.</p>
-      <div class="vote-btns" id="step1">
-        <button type="button" data-choice="keep" class="btn btn-red">Yes, keep John Wayne</button>
-        <button type="button" data-choice="change" class="btn btn-outline">No, change it</button>
+      <div class="pm-head">
+        <div><b id="pm-pct">0%</b> <span>say keep John Wayne</span></div>
+        <span class="pm-delta" id="pm-delta"></span>
+      </div>
+      <div class="pm-tabs" role="tablist" aria-label="Whose votes to show">
+        <button type="button" role="tab" data-view="all" aria-selected="true">All votes</button>
+        <button type="button" role="tab" data-view="oc" aria-selected="false">OC residents</button>
+      </div>
+      <div class="pm-chart" id="pm-chart" aria-hidden="true">
+        <svg id="pm-svg" preserveAspectRatio="none"></svg>
+        <div class="pm-tip" id="pm-tip" hidden></div>
+        <p class="pm-empty" id="pm-empty" hidden>No votes yet. Be the first.</p>
+      </div>
+      <div class="pm-btns" id="step1">
+        <button type="button" data-choice="keep" class="pm-btn keep"><span class="pm-lbl">Keep John Wayne</span><b data-pct="keep">0%</b></button>
+        <button type="button" data-choice="change" class="pm-btn change"><span class="pm-lbl">Change it</span><b data-pct="change">0%</b></button>
       </div>
       <form id="vote-form" hidden novalidate>
         <p class="picked">Your answer: <b id="picked"></b> <button type="button" class="repick" id="repick">change</button></p>
@@ -57,20 +70,7 @@ const xUrl = `https://x.com/${xHandle}`;
           <a class="btn btn-outline" id="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent("I voted to keep the name John Wayne Airport. Five supervisors shouldn't decide this for all of Orange County. Cast your vote:")}&url=${encodeURIComponent("https://savejohnwayneairport.com/")}&via=${xHandle}`} target="_blank" rel="noopener">Share on X</a>
         </div>
       </div>
-      <div class="results" id="results" aria-live="polite">
-        <p class="res-title">Live results</p>
-        <div class="res" data-group="oc">
-          <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
-        </div>
-        <div class="res" data-group="all">
-          <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
-        </div>
-      </div>
-      <p class="poll-note">Unofficial citizens' poll · one vote per device</p>
+      <p class="poll-note">Unofficial citizens' poll · one vote per device · updates live</p>
     </div>
   </div>
   </header>
@@ -253,72 +253,156 @@ const xUrl = `https://x.com/${xHandle}`;
     nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-    // Resident poll
-    type Totals = { all: { keep: number; change: number }; oc: { keep: number; change: number } };
+    // Resident poll: live card with a trend chart
+    type Tot = { keep: number; change: number };
+    type Totals = { all: Tot; oc: Tot };
+    type Hour = { h: string; k: number; c: number; ok: number; oc: number };
     const vf = document.getElementById("vote-form") as HTMLFormElement;
     const vs = document.getElementById("vote-status")!;
     const voted = document.getElementById("voted")!;
     const votedMsg = document.getElementById("voted-msg")!;
-    let tsToken = "";
-    let tsWidget: unknown = null;
-    const showTotals = (t: Totals) => {
-      for (const g of ["oc", "all"] as const) {
-        const box = document.querySelector<HTMLElement>(`.res[data-group="${g}"]`)!;
-        const { keep, change } = t[g]; const n = keep + change;
-        const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
-        box.querySelector<HTMLElement>(".res-n")!.textContent = `${n.toLocaleString()} vote${n === 1 ? "" : "s"}`;
-        box.querySelector<HTMLElement>(".res-keep")!.style.width = n ? `${kp}%` : "0%";
-        box.querySelector(".k b")!.textContent = `${kp}%`;
-        box.querySelector(".c b")!.textContent = `${cp}%`;
-        box.classList.toggle("empty", !n);
-      }
-    };
     const step1 = document.getElementById("step1")!;
+    const svg = document.getElementById("pm-svg") as unknown as SVGSVGElement;
+    const tip = document.getElementById("pm-tip")!;
+    const chartBox = document.getElementById("pm-chart")!;
+    let state: { totals: Totals; history: Hour[] } = { totals: { all: { keep: 0, change: 0 }, oc: { keep: 0, change: 0 } }, history: [] };
+    let view: "all" | "oc" = "all";
+    let mine: string | null = null;
     let choice = "";
+    let tsToken = "";
+    let tsLoaded = false;
+    let pts: { t: number; p: number; n: number }[] = [];
+    const pct = (t: Tot) => { const n = t.keep + t.change; return n ? Math.round((t.keep / n) * 100) : 0; };
+
+    const series = () => {
+      let k = 0, n = 0; const out: { t: number; p: number; n: number }[] = [];
+      for (const h of state.history) {
+        const dk = view === "oc" ? h.ok : h.k; const dn = view === "oc" ? h.ok + h.oc : h.k + h.c;
+        if (!dn) continue; k += dk; n += dn;
+        out.push({ t: Date.parse(h.h) + 3600e3, p: (k / n) * 100, n });
+      }
+      if (out.length) out.unshift({ t: Date.parse(state.history.find((h) => (view === "oc" ? h.ok + h.oc : h.k + h.c))!.h), p: out[0].p, n: 0 });
+      const now = Date.now();
+      if (out.length && out[out.length - 1].t < now) out.push({ t: now, p: out[out.length - 1].p, n });
+      return out;
+    };
+
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag: string, attrs: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
+    const fmtT = (t: number, span: number) => new Date(t).toLocaleString(undefined, span > 2 * 864e5 ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", hour: "numeric" });
+    let geom = { W: 0, H: 0, x: (t: number) => t, y: (p: number) => p };
+
+    const drawChart = () => {
+      pts = series();
+      const W = chartBox.clientWidth, H = 170, padR = 40, padB = 20, padT = 8;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", String(W)); svg.setAttribute("height", String(H));
+      svg.replaceChildren();
+      document.getElementById("pm-empty")!.hidden = pts.length > 0;
+      const t0 = pts.length ? pts[0].t : Date.now() - 864e5, t1 = pts.length ? Math.max(pts[pts.length - 1].t, t0 + 3600e3) : Date.now();
+      const x = (t: number) => ((t - t0) / (t1 - t0)) * (W - padR);
+      const y = (p: number) => padT + (1 - p / 100) * (H - padT - padB);
+      geom = { W, H, x, y };
+      for (const g of [0, 25, 50, 75, 100]) {
+        svg.append(el("line", { x1: 0, x2: W - padR, y1: y(g), y2: y(g), class: g === 50 ? "pm-grid mid" : "pm-grid" }));
+        const lab = el("text", { x: W - padR + 6, y: y(g) + 4, class: "pm-axis" }); lab.textContent = `${g}%`; svg.append(lab);
+      }
+      if (!pts.length) return;
+      let d = ""; pts.forEach((q, i) => { d += (i ? `H${x(q.t).toFixed(1)}V${y(q.p).toFixed(1)}` : `M${x(q.t).toFixed(1)} ${y(q.p).toFixed(1)}`); });
+      const area = d + `V${y(0)}H${x(pts[0].t)}Z`;
+      svg.append(el("path", { d: area, class: "pm-area" }), el("path", { d, class: "pm-line" }));
+      const last = pts[pts.length - 1];
+      svg.append(el("circle", { cx: x(last.t), cy: y(last.p), r: 9, class: "pm-pulse" }), el("circle", { cx: x(last.t), cy: y(last.p), r: 4.5, class: "pm-dot" }));
+      const span = t1 - t0;
+      const l0 = el("text", { x: 0, y: H - 4, class: "pm-axis" }); l0.textContent = fmtT(t0, span);
+      const l1 = el("text", { x: W - padR, y: H - 4, class: "pm-axis", "text-anchor": "end" }); l1.textContent = "Now";
+      svg.append(l0, l1);
+      svg.append(el("line", { id: "pm-cross", x1: 0, x2: 0, y1: padT, y2: H - padB, class: "pm-cross", visibility: "hidden" }));
+    };
+
+    chartBox.addEventListener("pointermove", (e) => {
+      if (!pts.length) return;
+      const r = chartBox.getBoundingClientRect(); const mx = e.clientX - r.left;
+      let best = pts[0]; for (const q of pts) if (geom.x(q.t) <= mx) best = q;
+      const cx = geom.x(best.t) <= mx ? mx : geom.x(best.t);
+      const cross = svg.querySelector("#pm-cross"); cross?.setAttribute("x1", String(cx)); cross?.setAttribute("x2", String(cx)); cross?.setAttribute("visibility", "visible");
+      tip.hidden = false; tip.textContent = `${Math.round(best.p)}% keep · ${new Date(best.t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+      tip.style.left = `${Math.min(Math.max(cx, 60), geom.W - 100)}px`;
+    });
+    chartBox.addEventListener("pointerleave", () => { tip.hidden = true; svg.querySelector("#pm-cross")?.setAttribute("visibility", "hidden"); });
+
+    const renderPoll = () => {
+      const t = state.totals[view]; const n = t.keep + t.change; const kp = pct(t);
+      document.getElementById("pm-pct")!.textContent = `${kp}%`;
+      document.getElementById("pm-vol")!.textContent = `${(state.totals.all.keep + state.totals.all.change).toLocaleString()} votes · ${(state.totals.oc.keep + state.totals.oc.change).toLocaleString()} from OC`;
+      step1.querySelector('[data-pct="keep"]')!.textContent = `${n ? kp : 0}%`;
+      step1.querySelector('[data-pct="change"]')!.textContent = `${n ? 100 - kp : 0}%`;
+      drawChart();
+      const delta = document.getElementById("pm-delta")!;
+      const dayAgo = Date.now() - 864e5; let prev: number | null = null;
+      for (const q of pts) if (q.t <= dayAgo && q.n) prev = q.p;
+      const diff = prev === null ? 0 : Math.round(kp - prev);
+      delta.textContent = diff ? `${diff > 0 ? "▲" : "▼"} ${Math.abs(diff)}% today` : "";
+      delta.className = "pm-delta " + (diff > 0 ? "up" : "down");
+      step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => {
+        b.disabled = !!mine; b.classList.toggle("mine", mine === b.dataset.choice);
+      });
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      view = b.dataset.view as "all" | "oc";
+      document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      renderPoll();
+    }));
     step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => b.addEventListener("click", () => {
+      if (mine) return;
       choice = b.dataset.choice!;
       document.getElementById("picked")!.textContent = choice === "keep" ? "Keep John Wayne" : "Change it";
       step1.hidden = true; vf.hidden = false; (document.getElementById("zip") as HTMLInputElement).focus();
     }));
     document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
-    const showVoted = (mine: string) => {
-      step1.hidden = true; vf.hidden = true; voted.hidden = false;
-      votedMsg.textContent = mine === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
-      document.getElementById("share-x")!.hidden = mine !== "keep";
+    const showVoted = (m: string) => {
+      mine = m; vf.hidden = true; step1.hidden = false; voted.hidden = false;
+      votedMsg.textContent = m === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
+      document.getElementById("share-x")!.hidden = m !== "keep";
+      renderPoll();
     };
     const loadPoll = async () => {
       try {
         const r = await fetch("/api/vote"); if (!r.ok) return;
         const j = await r.json();
-        showTotals(j.totals);
-        if (j.mine) showVoted(j.mine);
-        else if (j.turnstileSiteKey && !tsWidget) {
-          const w = window as any;
-          w.onTs = () => { tsWidget = w.turnstile.render("#ts", { sitekey: j.turnstileSiteKey, appearance: "interaction-only", callback: (t: string) => { tsToken = t; } }); };
+        state = { totals: j.totals, history: j.history || [] };
+        if (j.mine && !mine) showVoted(j.mine); else renderPoll();
+        if (!j.mine && j.turnstileSiteKey && !tsLoaded) {
+          tsLoaded = true; const w = window as any;
+          w.onTs = () => { w.turnstile.render("#ts", { sitekey: j.turnstileSiteKey, appearance: "interaction-only", callback: (t: string) => { tsToken = t; } }); };
           const sc = document.createElement("script");
           sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit"; sc.async = true;
-          document.head.append(sc); tsWidget = true;
+          document.head.append(sc);
         }
       } catch {}
     };
     loadPoll();
-    setInterval(() => { if (!document.hidden) loadPoll(); }, 30000);
+    setInterval(() => { if (!document.hidden) loadPoll(); }, 20000);
+    let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(drawChart); });
     vf.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!choice) { vf.hidden = true; step1.hidden = false; return; }
       const zipEl = document.getElementById("zip") as HTMLInputElement;
       const zip = zipEl.value.trim();
       if (!/^\d{5}$/.test(zip)) { vs.textContent = "Enter your 5-digit ZIP code first."; zipEl.focus(); return; }
-      vf.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      const btn = vf.querySelector<HTMLButtonElement>("button[type=submit]")!; btn.disabled = true;
       vs.textContent = "Counting your vote…";
       try {
         const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ choice, zip, token: tsToken }) });
         const j = await r.json().catch(() => ({}));
-        if (j.totals) showTotals(j.totals);
-        if (r.ok || r.status === 409) { vs.textContent = ""; showVoted(j.mine || choice); if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!"; return; }
+        if (r.ok || r.status === 409) {
+          vs.textContent = ""; await loadPoll(); showVoted(j.mine || choice);
+          if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!";
+          return;
+        }
         vs.textContent = j.error || "Something went wrong. Please try again.";
       } catch { vs.textContent = "Couldn't reach the server. Please try again."; }
-      finally { vf.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+      finally { btn.disabled = false; }
     });
 
     // Email helpers

@@ -17,18 +17,12 @@ async function totals() {
   return t;
 }
 
-async function history() {
-  const { results } = await cfEnv.DB.prepare(
-    "SELECT strftime('%Y-%m-%dT%H:00:00Z', created_at) AS h, choice, is_oc, COUNT(*) AS n FROM votes WHERE status = 'counted' GROUP BY h, choice, is_oc ORDER BY h",
-  ).all<{ h: string; choice: string; is_oc: number; n: number }>();
-  const byHour = new Map<string, { h: string; k: number; c: number; ok: number; oc: number }>();
-  for (const r of results) {
-    const row = byHour.get(r.h) || { h: r.h, k: 0, c: 0, ok: 0, oc: 0 };
-    if (r.choice === "keep") { row.k += r.n; if (r.is_oc) row.ok += r.n; }
-    else { row.c += r.n; if (r.is_oc) row.oc += r.n; }
-    byHour.set(r.h, row);
-  }
-  return [...byHour.values()];
+// Results stay hidden until this many counted votes, so early votes can't skew the picture.
+const UNLOCK_AT = 100;
+async function publicTotals() {
+  const t = await totals();
+  const count = t.all.keep + t.all.change;
+  return { count, unlockAt: UNLOCK_AT, totals: count >= UNLOCK_AT ? t : null };
 }
 
 function voterIdFrom(request: Request) {
@@ -43,7 +37,7 @@ export const GET: APIRoute = async ({ request }) => {
     const row = await cfEnv.DB.prepare("SELECT choice FROM votes WHERE voter_id = ?").bind(id).first<{ choice: string }>();
     mine = row?.choice ?? null;
   }
-  return json({ totals: await totals(), history: await history(), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
+  return json({ ...(await publicTotals()), mine, turnstileSiteKey: cfEnv.TURNSTILE_SITE_KEY || null });
 };
 
 // Hosting and VPN networks: real residents rarely vote from these.
@@ -83,7 +77,7 @@ export const POST: APIRoute = async ({ request }) => {
   let id = voterIdFrom(request);
   if (id) {
     const row = await cfEnv.DB.prepare("SELECT choice FROM votes WHERE voter_id = ?").bind(id).first<{ choice: string }>();
-    if (row) return json({ error: "You've already voted from this device.", mine: row.choice, totals: await totals() }, 409);
+    if (row) return json({ error: "You've already voted from this device.", mine: row.choice, ...(await publicTotals()) }, 409);
   }
   const ipHash = await hashIp(ip);
   // Allow a household or office to vote, but cap repeat votes from one network.
@@ -101,7 +95,7 @@ export const POST: APIRoute = async ({ request }) => {
   await cfEnv.DB.prepare("INSERT INTO votes (choice, zip, is_oc, voter_id, ip_hash, verified, status, hold_reason, asn, as_org, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(choice, zip, isOcZip(zip) ? 1 : 0, id, ipHash, verified ? 1 : 0, reason ? "held" : "counted", reason, asn, org || null, country || null).run();
 
-  const res = json({ ok: true, mine: choice, totals: await totals() }, 201);
+  const res = json({ ok: true, mine: choice, ...(await publicTotals()) }, 201);
   res.headers.append("set-cookie", `${COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
   return res;
 };

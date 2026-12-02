@@ -354,3 +354,10 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 @media (min-width:1000px){.hero .hero-copy p.lede{margin-left:0;margin-right:0;max-width:540px}.hero .wrap{padding-inline:32px}}
 .merged{margin-top:44px;scroll-margin-top:72px}
 .sub-h{font:400 clamp(1.5rem,4vw,2.1rem)/1.1 var(--f-display);text-transform:none;letter-spacing:0;text-align:center;margin:0 0 6px}
+.locked{margin-top:16px;padding-top:14px;border-top:2px solid #0B2231}
+.locked-msg{margin:4px 0 10px;font-size:.98rem;color:#3E5666}
+.lock-bar{height:14px;background:repeating-linear-gradient(45deg,#EFE6D3 0 6px,#F7F0E1 6px 12px);border:1.5px solid #0B2231;overflow:hidden}
+.lock-bar span{display:block;height:100%;background:#003049;transition:width .6s ease}
+.lock-n{margin:6px 0 0;font:600 14px/1.3 var(--f-head);letter-spacing:.06em;text-transform:uppercase}
+.lock-n b{color:#A61926}
+.locked[hidden],.results[hidden]{display:none!important}

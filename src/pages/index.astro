@@ -91,7 +91,13 @@ const xUrl = `https://x.com/${xHandle}`;
           </li>
         </ol>
       </div>
-      <div class="results" id="results" aria-live="polite">
+      <div class="locked" id="locked" aria-live="polite">
+        <p class="res-title">Be one of the first 100</p>
+        <p class="locked-msg">Results unlock at 100 votes. Every vote gets us there.</p>
+        <div class="lock-bar"><span id="lock-fill" style="width:0%"></span></div>
+        <p class="lock-n"><b id="lock-n">0</b> of 100 votes cast</p>
+      </div>
+      <div class="results" id="results" aria-live="polite" hidden>
         <p class="res-title">Live results</p>
         <div class="res" data-group="oc">
           <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
@@ -315,7 +321,17 @@ const xUrl = `https://x.com/${xHandle}`;
     const step1 = document.getElementById("step1")!;
     let mine: string | null = null;
     let choice = "";
-    const showTotals = (t: Totals) => {
+    const showTotals = (j: { count: number; unlockAt: number; totals: Totals | null }) => {
+      const locked = !j.totals;
+      document.getElementById("locked")!.hidden = !locked;
+      document.getElementById("results")!.hidden = locked;
+      if (locked) {
+        const n = Math.min(j.count, j.unlockAt);
+        document.getElementById("lock-n")!.textContent = n.toLocaleString();
+        document.getElementById("lock-fill")!.style.width = `${(n / j.unlockAt) * 100}%`;
+        return;
+      }
+      const t = j.totals!;
       for (const g of ["oc", "all"] as const) {
         const box = document.querySelector<HTMLElement>(`.res[data-group="${g}"]`)!;
         const { keep, change } = t[g]; const n = keep + change;
@@ -342,7 +358,7 @@ const xUrl = `https://x.com/${xHandle}`;
       try {
         const r = await fetch("/api/vote"); if (!r.ok) return;
         const j = await r.json();
-        showTotals(j.totals);
+        showTotals(j);
         if (j.mine && !mine) showVoted(j.mine);
         tsStart(j.turnstileSiteKey);
       } catch {}
@@ -358,7 +374,7 @@ const xUrl = `https://x.com/${xHandle}`;
       try {
         const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ choice, zip, token: tsToken("ts") }) });
         const j = await r.json().catch(() => ({}));
-        if (j.totals) showTotals(j.totals);
+        if (typeof j.count === "number") showTotals(j);
         if (r.ok || r.status === 409) {
           vs.textContent = ""; showVoted(j.mine || choice);
           if (r.status === 409) votedMsg.textContent = "You've already voted from this device. Thank you!";
@@ -426,7 +442,7 @@ const xUrl = `https://x.com/${xHandle}`;
       feed.replaceChildren();
       if (!items.length) {
         const li = document.createElement("li"); li.className = "post";
-        li.innerHTML = "<p>No comments yet. Be the first to say why the name should stay.</p>";
+        li.innerHTML = "<p><strong>Be the first to speak up.</strong> Tell your neighbors, and the Board, why the name matters to you.</p>";
         feed.append(li); return;
       }
       for (const c of items) {

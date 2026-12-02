@@ -1,13 +1,35 @@
 ---
 import "../styles/global.css";
 import { posthogKey, posthogHost } from "../data/site";
-interface Props { title?: string; description?: string; noindex?: boolean }
+interface Props { title?: string; description?: string; noindex?: boolean; faqs?: { q: string; a: string }[] }
 const {
-  title = "Save John Wayne Airport",
-  description = "Three supervisors voted to take John Wayne's name off Orange County's airport. Residents never got a say. Cast your vote and tell the Board to keep it.",
+  title = "Save John Wayne Airport | Orange County Board Votes 3–2 to Rename It",
+  description = "On Dec. 1, 2026, three Orange County supervisors voted to take John Wayne's name off the airport and call it Orange County Airport. See who voted, cast your vote, and tell the Board to keep it.",
   noindex = false,
+  faqs = [],
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const site = Astro.site!.href.replace(/\/$/, "");
+const ogImage = `${site}/brand/og-card.png`;
+const ld = noindex ? null : {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${site}/#org`, name: "Save John Wayne Airport", alternateName: "SaveJWA",
+      url: `${site}/`, logo: `${site}/apple-touch-icon.png`, sameAs: ["https://x.com/SaveJWA"],
+      description: "A citizens' campaign to keep the name John Wayne Airport, Orange County." },
+    { "@type": "WebSite", "@id": `${site}/#website`, url: `${site}/`, name: "Save John Wayne Airport",
+      alternateName: "SaveJWA", publisher: { "@id": `${site}/#org` }, inLanguage: "en-US" },
+    { "@type": "Airport", "@id": `${site}/#airport`, name: "John Wayne Airport, Orange County", iataCode: "SNA", icaoCode: "KSNA",
+      alternateName: ["John Wayne Airport", "Orange County Airport", "SNA"],
+      address: { "@type": "PostalAddress", addressLocality: "Santa Ana", addressRegion: "CA", addressCountry: "US" },
+      sameAs: ["https://en.wikipedia.org/wiki/John_Wayne_Airport", "https://www.ocair.com/"] },
+    { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description,
+      isPartOf: { "@id": `${site}/#website` }, about: { "@id": `${site}/#airport` },
+      primaryImageOfPage: ogImage, inLanguage: "en-US", dateModified: new Date().toISOString().slice(0, 10) },
+    ...(faqs.length ? [{ "@type": "FAQPage", "@id": `${canonical}#faq`, isPartOf: { "@id": `${canonical}#webpage` },
+      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
+  ],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -17,17 +39,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex
+      ? <meta name="robots" content="noindex, nofollow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Save John Wayne Airport" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL("/brand/og-badge.png", Astro.site)} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Save John Wayne Airport: three votes, three million of us, zero say" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@SaveJWA" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Save John Wayne Airport: three votes, three million of us, zero say" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1c2b48" />
+    <meta name="theme-color" content="#003049" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime:wght@400;700&display=swap" />

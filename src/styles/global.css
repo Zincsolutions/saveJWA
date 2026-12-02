@@ -376,3 +376,11 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
   .hero p.lede{font-size:1rem;color:#B9CCD9;margin:10px auto 16px}
   .hero .wrap{padding-block:20px 40px}
 }
+
+/* Q&A section */
+
+.faq-list{max-width:760px;margin:0 auto 20px;display:grid;gap:0}
+.faq-item{padding:20px 0;border-bottom:1px solid var(--rule)}
+.faq-item:first-child{border-top:1px solid var(--rule)}
+.faq-item h3{font:400 1.25rem/1.25 var(--f-display);text-transform:none;letter-spacing:0;margin:0 0 8px}
+.faq-item p{margin:0;line-height:1.6}

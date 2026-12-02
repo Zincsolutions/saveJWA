@@ -82,3 +82,23 @@ Respectfully,
 // PostHog analytics. Paste the public project key (starts with "phc_") and pick the region host.
 export const posthogKey = "phc_oWb4DyECkJ3Y7o53rm7bvLuNnouS79DofeJp9keoWanb";
 export const posthogHost = "https://us.i.posthog.com";
+
+// Plain-language answers to what people search for. Used for the visible Q&A section and the FAQ structured data.
+export const faqs: { q: string; a: string }[] = [
+  { q: "Is John Wayne Airport being renamed?",
+    a: "On December 1, 2026, the Orange County Board of Supervisors voted 3 to 2 to remove John Wayne's name from the county airport and restore its former name, Orange County Airport. Residents never got a public vote on the change." },
+  { q: "Who voted to rename John Wayne Airport?",
+    a: "Chairman Doug Chaffee (4th District), Vice Chair Katrina Foley (5th District) and Supervisor Vicente Sarmiento (2nd District) voted to remove the name. Supervisors Janet Nguyen (1st District) and Don Wagner (3rd District) voted to keep it. Chaffee proposed the change and leaves office in January 2027." },
+  { q: "What is the new name of John Wayne Airport?",
+    a: "The Board voted to go back to Orange County Airport, the name the airport carried from 1939 until 1979." },
+  { q: "Why did the Board vote to remove John Wayne's name?",
+    a: "Chaffee said the name \"doesn't identify the county\" and he wanted to promote the county. Foley said \"no one knows who John Wayne is anymore.\" Sarmiento said his constituents find the name painful because of Wayne's views on race. No cost estimate for the change was presented." },
+  { q: "When was the airport named after John Wayne?",
+    a: "The Orange County Board of Supervisors named it John Wayne Airport, Orange County, on June 20, 1979, to honor the film star and Newport Beach resident, who died that month. It carried the name for 47 years." },
+  { q: "Will the John Wayne statue be removed?",
+    a: "No. The 9-foot bronze statue of John Wayne by Robert Summers stays at the airport. Chairman Chaffee called it \"a work of art.\"" },
+  { q: "Can the renaming still be stopped?",
+    a: "The Board can revisit its own decisions, and a new supervisor takes Chaffee's seat in January 2027. On the same day as the vote, U.S. Rep. Ken Calvert introduced a federal bill to require the \"John Wayne Airport\" name for all federal purposes. Residents can email all five supervisors at response@ocgov.com, call their offices, and speak during public comment at Board meetings." },
+  { q: "How can I tell the Board to keep the name John Wayne Airport?",
+    a: "Vote in the residents' poll on this page, then email the Board at response@ocgov.com or call your supervisor. Every supervisor's phone number is listed in the How They Voted section above." },
+];

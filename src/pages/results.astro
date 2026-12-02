@@ -26,8 +26,8 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
       <div class="r-card" id="r-main">
         <div class="r-head"><h2>All votes</h2><span class="r-n" data-n="all">0 votes</span></div>
         <div class="r-big" data-g="all">
-          <div class="r-row yes"><span class="r-lbl">Yes, keep John Wayne</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
-          <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+          <div class="r-row yes"><span class="r-lbl">Yes, keep John Wayne</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+          <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
         </div>
       </div>
 
@@ -35,16 +35,16 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
         <div class="r-card">
           <div class="r-head"><h2>Orange County residents</h2><span class="r-n" data-n="oc">0 votes</span></div>
           <div class="r-big" data-g="oc">
-            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
-            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
           </div>
           <p class="r-note">Voters who entered an Orange County ZIP code.</p>
         </div>
         <div class="r-card">
           <div class="r-head"><h2>Outside Orange County</h2><span class="r-n" data-n="outside">0 votes</span></div>
           <div class="r-big" data-g="outside">
-            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
-            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0%</b><span class="r-cnt">0</span></div>
+            <div class="r-row yes"><span class="r-lbl">Yes, keep it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
+            <div class="r-row no"><span class="r-lbl">No, change it</span><div class="r-track"><span class="r-fill"></span></div><b class="r-pct">0</b><span class="r-cnt">0% of votes</span></div>
           </div>
           <p class="r-note">Travelers, former residents and other supporters.</p>
         </div>
@@ -93,17 +93,20 @@ const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent("Orange Co
     type Tot = { keep: number; change: number };
     type Res = { totals: { all: Tot; oc: Tot; outside: Tot }; daily: { day: string; keep: number; change: number }[]; updated: string };
     const fmt = (n: number) => n.toLocaleString();
+    const STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const scaleFor = (m: number) => STEPS.find((x) => x >= m) ?? Math.ceil(m / 1e6) * 1e6;
     const render = (j: Res) => {
       for (const g of ["all", "oc", "outside"] as const) {
         const { keep, change } = j.totals[g]; const n = keep + change;
+        const scale = scaleFor(Math.max(keep, change));
         const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
-        document.querySelector(`[data-n="${g}"]`)!.textContent = `${fmt(n)} vote${n === 1 ? "" : "s"}`;
+        document.querySelector(`[data-n="${g}"]`)!.textContent = `${fmt(n)} vote${n === 1 ? "" : "s"} · bar scale ${fmt(scale)}`;
         const box = document.querySelector(`[data-g="${g}"]`)!;
         for (const [cls, pct, cnt] of [["yes", kp, keep], ["no", cp, change]] as const) {
           const row = box.querySelector(`.r-row.${cls}`)!;
-          (row.querySelector(".r-fill") as HTMLElement).style.width = `${pct}%`;
-          row.querySelector(".r-pct")!.textContent = `${pct}%`;
-          row.querySelector(".r-cnt")!.textContent = `${fmt(cnt)} vote${cnt === 1 ? "" : "s"}`;
+          (row.querySelector(".r-fill") as HTMLElement).style.width = `${Math.min(100, (cnt / scale) * 100)}%`;
+          row.querySelector(".r-pct")!.textContent = fmt(cnt);
+          row.querySelector(".r-cnt")!.textContent = `${pct}% of votes`;
         }
       }
       const days = document.getElementById("r-days")!;

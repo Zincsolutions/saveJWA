@@ -57,13 +57,13 @@ const xUrl = `https://x.com/${xHandle}`;
         <div class="res-top"><p class="res-title">Live results</p><a class="res-more" href="/results">Full results &rarr;</a></div>
         <div class="res" data-group="oc">
           <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
         <div class="res" data-group="all">
           <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
-          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
-          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct">0%</b></div>
+          <div class="res-row yes"><span class="res-lbl">Yes, keep it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
+          <div class="res-row no"><span class="res-lbl">No, change it</span><div class="res-track"><span class="res-fill"></span></div><b class="res-pct"><span class="res-count">0</span><small>0%</small></b></div>
         </div>
       </div>
       <div class="voted" id="voted" hidden>
@@ -337,20 +337,28 @@ const xUrl = `https://x.com/${xHandle}`;
     const step1 = document.getElementById("step1")!;
     let mine: string | null = null;
     let choice = "";
+    // Bars grow with the number of votes (not the share): both bars in a group use the same scale,
+    // which steps up to the next milestone as votes come in.
+    const STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const scaleFor = (m: number) => STEPS.find((x) => x >= m) ?? Math.ceil(m / 1e6) * 1e6;
     const showTotals = (j: { count: number; totals: Totals | null }) => {
       if (!j.totals) return;
       const t = j.totals;
       for (const g of ["oc", "all"] as const) {
         const box = document.querySelector<HTMLElement>(`.res[data-group="${g}"]`)!;
         const { keep, change } = t[g]; const n = keep + change;
+        const scale = scaleFor(Math.max(keep, change));
         const kp = n ? Math.round((keep / n) * 100) : 0; const cp = n ? 100 - kp : 0;
-        box.querySelector<HTMLElement>(".res-n")!.textContent = `${n.toLocaleString()} vote${n === 1 ? "" : "s"}`;
-        const set = (cls: string, pct: number) => {
+        box.querySelector<HTMLElement>(".res-n")!.textContent = `${n.toLocaleString()} vote${n === 1 ? "" : "s"} · of ${scale.toLocaleString()}`;
+        const set = (cls: string, v: number, pct: number) => {
           const row = box.querySelector<HTMLElement>(`.res-row.${cls}`)!;
-          row.querySelector<HTMLElement>(".res-fill")!.style.width = `${pct}%`;
-          row.querySelector(".res-pct")!.textContent = `${pct}%`;
+          row.querySelector<HTMLElement>(".res-fill")!.style.width = `${Math.min(100, (v / scale) * 100)}%`;
+          row.querySelector(".res-pct")!.innerHTML = "";
+          const big = document.createElement("span"); big.className = "res-count"; big.textContent = v.toLocaleString();
+          const small = document.createElement("small"); small.textContent = `${pct}%`;
+          row.querySelector(".res-pct")!.append(big, small);
         };
-        set("yes", kp); set("no", cp);
+        set("yes", keep, kp); set("no", change, cp);
       }
     };
     step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => b.addEventListener("click", () => {

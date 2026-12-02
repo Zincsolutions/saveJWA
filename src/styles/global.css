@@ -473,3 +473,10 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .r-row.yes .r-pct{color:#A61926}
 .r-lbl{color:#3E5666}
 .r-split .r-card:first-child{background:#EEF4F8;border-left:6px solid #003049}
+
+/* Count-driven bars: big vote count, small share */
+.res-row{grid-template-columns:7.4em 1fr 4.4em}
+.res-pct{display:flex;align-items:baseline;justify-content:flex-end;gap:5px}
+.res-count{font:700 16px/1 var(--f-head)}
+.res-pct small{font:400 11px/1 var(--f-mono);color:#5B7080}
+.res-fill{min-width:0}

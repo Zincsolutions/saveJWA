@@ -32,16 +32,22 @@ const xUrl = `https://x.com/${xHandle}`;
     <p class="lede"><strong>Five supervisors shouldn't decide this for three million of us.</strong> On December 1, three of them voted to strip the Duke's name from our airport without asking us. The chairman who proposed it leaves office in January. Show them what Orange County really thinks.</p>
 
     <div class="poll" id="poll">
-      <p class="poll-kicker">The People's Vote</p>
+      <p class="poll-kicker">Vote now</p>
       <h2 class="poll-q">Should it stay John Wayne Airport?</h2>
-      <form id="vote-form" novalidate>
-        <label for="zip">Your ZIP code</label>
-        <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="92660" required />
-        <div id="ts"></div>
-        <div class="vote-btns">
-          <button type="submit" value="keep" class="btn btn-red">Keep John Wayne</button>
-          <button type="submit" value="change" class="btn btn-outline">Change it</button>
+      <p class="poll-sub">The Board never asked Orange County. So we're asking.</p>
+      <div class="vote-btns" id="step1">
+        <button type="button" data-choice="keep" class="btn btn-red">Yes, keep John Wayne</button>
+        <button type="button" data-choice="change" class="btn btn-outline">No, change it</button>
+      </div>
+      <form id="vote-form" hidden novalidate>
+        <p class="picked">Your answer: <b id="picked"></b> <button type="button" class="repick" id="repick">change</button></p>
+        <label for="zip">Last step: your ZIP code</label>
+        <div class="zip-row">
+          <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="92660" required />
+          <button type="submit" class="btn btn-red">Cast my vote</button>
         </div>
+        <p class="hint">Used only to count Orange County residents separately.</p>
+        <div id="ts"></div>
         <p class="status" id="vote-status" aria-live="polite"></p>
       </form>
       <div class="voted" id="voted" hidden>
@@ -52,18 +58,19 @@ const xUrl = `https://x.com/${xHandle}`;
         </div>
       </div>
       <div class="results" id="results" aria-live="polite">
+        <p class="res-title">Live results</p>
         <div class="res" data-group="oc">
           <div class="res-head"><span>Orange County residents</span><span class="res-n">0 votes</span></div>
           <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k">Keep <b>0%</b></span><span class="c">Change <b>0%</b></span></div>
+          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
         </div>
         <div class="res" data-group="all">
           <div class="res-head"><span>All votes</span><span class="res-n">0 votes</span></div>
           <div class="res-bar"><span class="res-keep" style="width:0%"></span></div>
-          <div class="res-legend"><span class="k">Keep <b>0%</b></span><span class="c">Change <b>0%</b></span></div>
+          <div class="res-legend"><span class="k"><b>0%</b> keep</span><span class="c"><b>0%</b> change</span></div>
         </div>
       </div>
-      <p class="poll-note">Unofficial online poll, live results. One vote per device. "Orange County residents" counts votes from OC ZIP codes.</p>
+      <p class="poll-note">Unofficial citizens' poll · one vote per device</p>
     </div>
   </div>
   </header>
@@ -266,8 +273,16 @@ const xUrl = `https://x.com/${xHandle}`;
         box.classList.toggle("empty", !n);
       }
     };
+    const step1 = document.getElementById("step1")!;
+    let choice = "";
+    step1.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach((b) => b.addEventListener("click", () => {
+      choice = b.dataset.choice!;
+      document.getElementById("picked")!.textContent = choice === "keep" ? "Keep John Wayne" : "Change it";
+      step1.hidden = true; vf.hidden = false; (document.getElementById("zip") as HTMLInputElement).focus();
+    }));
+    document.getElementById("repick")!.addEventListener("click", () => { vf.hidden = true; step1.hidden = false; vs.textContent = ""; });
     const showVoted = (mine: string) => {
-      vf.hidden = true; voted.hidden = false;
+      step1.hidden = true; vf.hidden = true; voted.hidden = false;
       votedMsg.textContent = mine === "keep" ? "You voted to keep John Wayne Airport. Thank you!" : "Your vote is counted. Thank you!";
       document.getElementById("share-x")!.hidden = mine !== "keep";
     };
@@ -290,7 +305,7 @@ const xUrl = `https://x.com/${xHandle}`;
     setInterval(() => { if (!document.hidden) loadPoll(); }, 30000);
     vf.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const choice = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value || "keep";
+      if (!choice) { vf.hidden = true; step1.hidden = false; return; }
       const zipEl = document.getElementById("zip") as HTMLInputElement;
       const zip = zipEl.value.trim();
       if (!/^\d{5}$/.test(zip)) { vs.textContent = "Enter your 5-digit ZIP code first."; zipEl.focus(); return; }

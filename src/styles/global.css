@@ -549,3 +549,22 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .pull-quote p{margin:0 0 8px;font-size:1rem;color:#2A3B47}
 .pull-quote .src{margin:0;font-size:.85rem}
 @media (max-width:600px){.stat{padding:14px 10px}.stat span{letter-spacing:.06em;font-size:12.5px}}
+
+/* Write the Board: send from any email service */
+.send-h{font:400 1.35rem/1.2 var(--f-display,var(--f-head));margin:22px 0 4px;color:#003049}
+.send-note{margin:0 0 12px;color:var(--ink-soft)}
+.send-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:900px){.send-grid{grid-template-columns:1fr 1fr}.send-opt[data-svc="app"]{grid-column:1/-1}}
+.send-opt{display:flex;flex-direction:column;gap:3px;padding:14px 14px 12px;background:#fff;border:2px solid #003049;border-radius:4px;color:#141414;text-decoration:none;min-height:64px;justify-content:center}
+.send-opt b{font:700 1.1rem/1.1 var(--f-head);letter-spacing:.02em;color:#003049}
+.send-opt span{font-size:.88rem;color:var(--ink-soft)}
+.send-opt:hover,.send-opt:focus-visible{background:#A51C24;border-color:#A51C24}
+.send-opt:hover b,.send-opt:hover span,.send-opt:focus-visible b,.send-opt:focus-visible span{color:#fff}
+.send-copy{margin-top:16px;padding:14px;background:#fff;border:1px dashed var(--rule)}
+.send-copy p{margin:0 0 10px}
+.copyrow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.copyrow span{font:700 12px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.copyrow code{font:600 .95rem var(--f-mono);background:var(--paper-2);padding:6px 8px;border:1px solid var(--rule);overflow-wrap:anywhere}
+@media (max-width:520px){.send-grid{grid-template-columns:1fr 1fr}.copyrow{grid-template-columns:56px 1fr auto}}
+.copyrow code{font:600 .95rem/1.3 var(--f-body,inherit)}
+@media (max-width:520px){.copyrow{grid-template-columns:1fr auto}.copyrow span{grid-column:1/-1;margin-bottom:-4px}}

@@ -8,7 +8,14 @@ import {
 const keep = supervisors.filter((s) => s.vote === "keep");
 const remove = supervisors.filter((s) => s.vote === "remove");
 const tel = (p: string) => "tel:+1" + p.replace(/\D/g, "");
-const mailto = `mailto:${publicCommentEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+const enc = encodeURIComponent;
+const links = {
+  gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(publicCommentEmail)}&su=${enc(emailSubject)}&body=${enc(emailBody)}`,
+  outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(publicCommentEmail)}&subject=${enc(emailSubject)}&body=${enc(emailBody)}`,
+  office: `https://outlook.office.com/mail/deeplink/compose?to=${enc(publicCommentEmail)}&subject=${enc(emailSubject)}&body=${enc(emailBody)}`,
+  yahoo: `https://compose.mail.yahoo.com/?to=${enc(publicCommentEmail)}&subject=${enc(emailSubject)}&body=${enc(emailBody)}`,
+  app: `mailto:${publicCommentEmail}?subject=${enc(emailSubject)}&body=${enc(emailBody)}`,
+};
 const xUrl = `https://x.com/${xHandle}`;
 ---
 <Base faqs={faqs}>
@@ -105,10 +112,9 @@ const xUrl = `https://x.com/${xHandle}`;
           </li>
           <li class="rung">
             <h3><span>4</span>Tell the Board</h3>
-            <p>One tap opens a ready-to-send email to all five supervisors. Or call the three who voted to remove the name.</p>
+            <p>Send a ready-made letter to all five supervisors from Gmail, Outlook, Yahoo or any email. Or call the three who voted to remove the name.</p>
             <div class="cta-row">
-              <a class="btn btn-red" href={mailto}>Email all five</a>
-              <a class="btn btn-outline" href="#act">Edit the letter first</a>
+              <a class="btn btn-red" href="#act">Email all five</a>
             </div>
             <div class="chips">{remove.map((sv) => <a class="chip" href={tel(sv.phone)}>Call {sv.name.split(" ").slice(-1)[0]}</a>)}</div>
           </li>
@@ -175,12 +181,22 @@ const xUrl = `https://x.com/${xHandle}`;
         <div class="panel feature">
           <h3>1 · Email the whole Board</h3>
           <p>Comments sent to the Board's public comment address become part of the public record and go to every supervisor.</p>
-          <div class="copybox"><code id="addr">{publicCommentEmail}</code><button class="small-btn" type="button" data-copy="addr">Copy address</button></div>
-          <label for="msg">Your message (edit it, make it yours)</label>
+          <label for="msg">Your letter (edit it, make it yours)</label>
           <textarea id="msg" rows="10">{emailBody}</textarea>
-          <div class="copybox" style="margin-top:12px">
-            <a class="btn btn-red" id="mailto" href={mailto} data-subject={emailSubject} data-to={publicCommentEmail}>Open in my email app</a>
-            <button class="small-btn" type="button" data-copy="msg">Copy message</button>
+          <h4 class="send-h" id="send">Send it from the email you use</h4>
+          <p class="send-note">Tap yours. A new email opens with the Board's address, the subject and your letter already filled in. Then press Send.</p>
+          <div class="send-grid">
+            <a class="send-opt" data-svc="gmail" href={links.gmail} target="_blank" rel="noopener"><b>Gmail</b><span>Google</span></a>
+            <a class="send-opt" data-svc="outlook" href={links.outlook} target="_blank" rel="noopener"><b>Outlook.com</b><span>Hotmail, Live, MSN</span></a>
+            <a class="send-opt" data-svc="office" href={links.office} target="_blank" rel="noopener"><b>Microsoft 365</b><span>Outlook for work or business</span></a>
+            <a class="send-opt" data-svc="yahoo" href={links.yahoo} target="_blank" rel="noopener"><b>Yahoo Mail</b><span>Yahoo, AT&amp;T, SBC</span></a>
+            <a class="send-opt" data-svc="app" href={links.app}><b>My email app</b><span>iPhone Mail, Outlook app, others</span></a>
+          </div>
+          <div class="send-copy">
+            <p><b>Any other email?</b> Copy these three, start a new email, and paste them in.</p>
+            <div class="copyrow"><span>To</span><code id="addr">{publicCommentEmail}</code><button class="small-btn" type="button" data-copy="addr">Copy</button></div>
+            <div class="copyrow"><span>Subject</span><code id="subj">{emailSubject}</code><button class="small-btn" type="button" data-copy="subj">Copy</button></div>
+            <div class="copyrow"><span>Letter</span><code>Your letter above</code><button class="small-btn" type="button" data-copy="msg">Copy</button></div>
           </div>
           <p class="status" id="copy-status" aria-live="polite"></p>
         </div>
@@ -368,7 +384,6 @@ const xUrl = `https://x.com/${xHandle}`;
 
     // Analytics events (no-op until PostHog is configured). Never send emails, names or ZIPs.
     const track = (event: string, props: Record<string, unknown> = {}) => { try { (window as any).posthog?.capture(event, props); } catch {} };
-    document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach((a) => a.addEventListener("click", () => track("board_email_opened")));
     document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => a.addEventListener("click", () => track("supervisor_call_tapped", { label: a.textContent?.trim() })));
     document.getElementById("petition-link")?.addEventListener("click", () => track("petition_link_tapped"));
     document.querySelectorAll<HTMLAnchorElement>('a[href*="x.com/intent"]').forEach((a) => a.addEventListener("click", () => track("share_x_tapped")));
@@ -569,11 +584,20 @@ const xUrl = `https://x.com/${xHandle}`;
 
     // Email helpers
     const msg = document.getElementById("msg") as HTMLTextAreaElement;
-    const mail = document.getElementById("mailto") as HTMLAnchorElement;
+
     const st = document.getElementById("copy-status")!;
     const setMail = () => {
-      mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent(mail.dataset.subject || "")}&body=${encodeURIComponent(msg.value)}`;
+      const e = encodeURIComponent, to = e(document.getElementById("addr")!.textContent || ""), su = e(document.getElementById("subj")!.textContent || ""), b = e(msg.value);
+      const u: Record<string, string> = {
+        gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${b}`,
+        outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${b}`,
+        office: `https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${b}`,
+        yahoo: `https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${b}`,
+        app: `mailto:${decodeURIComponent(to)}?subject=${su}&body=${b}`,
+      };
+      document.querySelectorAll<HTMLAnchorElement>(".send-opt").forEach((a) => { a.href = u[a.dataset.svc!]; });
     };
+    document.querySelectorAll<HTMLAnchorElement>(".send-opt").forEach((a) => a.addEventListener("click", () => track("board_email_opened", { service: a.dataset.svc })));
     msg.addEventListener("input", setMail);
     const selectEl = (el: HTMLElement) => {
       if (el instanceof HTMLTextAreaElement) { el.focus(); el.select(); }
@@ -584,7 +608,7 @@ const xUrl = `https://x.com/${xHandle}`;
       b.addEventListener("click", async () => {
         const el = document.getElementById(b.dataset.copy!)!;
         const text = el instanceof HTMLTextAreaElement ? el.value : el.textContent || "";
-        try { await navigator.clipboard.writeText(text); st.textContent = "Copied. Paste it into an email to response@ocgov.com."; }
+        try { await navigator.clipboard.writeText(text); st.textContent = "Copied. Now paste it into your new email."; const t = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = t; }, 2000); }
         catch { selectEl(el); }
       });
     });

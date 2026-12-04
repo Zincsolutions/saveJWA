@@ -94,7 +94,8 @@ Respectfully,
 
 // PostHog analytics. Paste the public project key (starts with "phc_") and pick the region host.
 export const posthogKey = "phc_oWb4DyECkJ3Y7o53rm7bvLuNnouS79DofeJp9keoWanb";
-export const posthogHost = "https://us.i.posthog.com";
+// Same-site relay (src/pages/jwx) so ad blockers do not drop visits. Direct host: https://us.i.posthog.com
+export const posthogHost = "/jwx";
 
 // Plain-language answers to what people search for. Used for the visible Q&A section and the FAQ structured data.
 export const faqs: { q: string; a: string }[] = [

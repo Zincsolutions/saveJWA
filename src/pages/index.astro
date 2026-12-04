@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import {
-  sources, xHandle, publicCommentEmail, meetingScheduleUrl,
+  sources, xHandle, instagramHandle, publicCommentEmail, meetingScheduleUrl,
   decisionFacts, timeline, supervisors, emailSubject, emailBody, faqs, news, petition,
 } from "../data/site";
 
@@ -10,6 +10,7 @@ const remove = supervisors.filter((s) => s.vote === "remove");
 const tel = (p: string) => "tel:+1" + p.replace(/\D/g, "");
 const mailto = `mailto:${publicCommentEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 const xUrl = `https://x.com/${xHandle}`;
+const igUrl = instagramHandle ? `https://www.instagram.com/${instagramHandle}/` : "";
 ---
 <Base faqs={faqs}>
   <div class="bar"><div class="wrap">
@@ -74,14 +75,23 @@ const xUrl = `https://x.com/${xHandle}`;
             <h3><span>1</span>Share your vote</h3>
             <p id="share-msg">The Board never asked Orange County. Ask your friends and neighbors to weigh in.</p>
             <div class="share-grid">
+              <a class="btn share-ig" data-ch="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
               <a class="btn share-fb" data-ch="facebook" target="_blank" rel="noopener">Facebook</a>
-              <button type="button" class="btn btn-outline share-native" id="share-native" hidden>More ways to share</button>
               <a class="btn btn-outline" data-ch="text">Text</a>
               <a class="btn btn-outline" data-ch="nextdoor" target="_blank" rel="noopener">Nextdoor</a>
               <a class="btn btn-outline" data-ch="x" target="_blank" rel="noopener">X</a>
               <button type="button" class="btn btn-outline" data-ch="copy">Copy link</button>
+              <button type="button" class="btn btn-outline share-native" id="share-native" hidden>More ways to share</button>
             </div>
             <p class="status" id="share-status" aria-live="polite"></p>
+            <div class="follow-box">
+              <p class="follow-title">Follow the campaign</p>
+              <p class="follow-sub">Updates, meeting dates and calls to action, right in your feed.</p>
+              <div class="follow-row">
+                {igUrl && <a class="btn share-ig" data-follow="instagram" href={igUrl} target="_blank" rel="noopener">Follow on Instagram</a>}
+                <a class="btn btn-outline" data-follow="x" href={xUrl} target="_blank" rel="noopener">Follow @{xHandle} on X</a>
+              </div>
+            </div>
           </li>
           <li class="rung">
             <h3><span>2</span>Join the campaign</h3>
@@ -447,17 +457,23 @@ const xUrl = `https://x.com/${xHandle}`;
         nextdoor: `https://nextdoor.com/sharekit/?source=savejwa&body=${encodeURIComponent(`${shareText} ${shareUrl("nextdoor")}`)}`,
         x: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl("x"))}&via=SaveJWA`,
       };
-      document.querySelectorAll<HTMLAnchorElement>("#share-rung a[data-ch]").forEach((a) => { a.href = links[a.dataset.ch!]; });
+      document.querySelectorAll<HTMLAnchorElement>("#share-rung a[data-ch]").forEach((a) => { if (links[a.dataset.ch!]) a.href = links[a.dataset.ch!]; });
     };
     const shareStatus = document.getElementById("share-status")!;
     document.querySelectorAll<HTMLElement>("#share-rung [data-ch]").forEach((el) => el.addEventListener("click", async () => {
       const ch = el.dataset.ch!;
       track("share_tapped", { channel: ch, choice: mine });
+      if (ch === "instagram") {
+        // Instagram has no web share link: copy the message and link, then open Instagram so they can paste it into a Story or message.
+        try { await navigator.clipboard.writeText(`${shareText} ${shareUrl("instagram")}`); shareStatus.textContent = "Message and link copied. In Instagram, paste it into a Story (add a Link sticker) or a message."; }
+        catch { shareStatus.textContent = `Copy this link into Instagram: ${shareUrl("instagram")}`; }
+      }
       if (ch === "copy") {
         try { await navigator.clipboard.writeText(`${shareText} ${shareUrl("copy")}`); shareStatus.textContent = "Copied. Paste it anywhere."; }
         catch { shareStatus.textContent = shareUrl("copy"); }
       }
     }));
+    document.querySelectorAll<HTMLElement>("#share-rung [data-follow]").forEach((el) => el.addEventListener("click", () => track("follow_tapped", { channel: el.dataset.follow, choice: mine })));
     const nativeBtn = document.getElementById("share-native")!;
     if (typeof navigator.share === "function") {
       nativeBtn.hidden = false;

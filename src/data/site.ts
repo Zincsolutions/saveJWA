@@ -26,6 +26,8 @@ export const sources = {
 };
 
 export const xHandle = "SaveJWA";
+// Campaign Instagram account (no @). Leave empty until confirmed; the "Follow on Instagram" button stays hidden while empty.
+export const instagramHandle = "";
 export const publicCommentEmail = "response@ocgov.com";
 export const meetingScheduleUrl = "https://board.ocgov.com/meeting-schedule";
 

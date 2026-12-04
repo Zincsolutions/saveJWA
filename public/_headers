@@ -12,3 +12,6 @@
 
 /api/*
   X-Robots-Tag: noindex, nofollow
+
+/jwx/*
+  X-Robots-Tag: noindex, nofollow

@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import SocialLinks from "../components/SocialLinks.astro";
 import {
   sources, xHandle, instagramHandle, publicCommentEmail, meetingScheduleUrl,
   decisionFacts, timeline, supervisors, emailSubject, emailBody, faqs, news, petition,
@@ -22,8 +23,9 @@ const igUrl = instagramHandle ? `https://www.instagram.com/${instagramHandle}/` 
 <Base faqs={faqs}>
   <div class="bar"><div class="wrap">
     <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
     <nav id="site-nav"><a href="#poll">Vote</a><a href="#voices">Comments</a><a href="#act">Write the Board</a><a href="#decision">How They Voted</a><a href="/results">Results</a><a href="#history">History</a><a href="#faq">Q&amp;A</a></nav>
+    <SocialLinks variant="bar" />
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
   </div></div>
 
   <header class="hero" id="top">
@@ -346,9 +348,12 @@ const igUrl = instagramHandle ? `https://www.instagram.com/${instagramHandle}/` 
     <section class="alt"><div class="wrap">
       <div class="x-card">
         <div class="stars">★ ★ ★</div>
-        <h3>Ride with us on X</h3>
-        <p>News, meeting alerts and calls to action.</p>
-        <a class="btn btn-red" href={xUrl} target="_blank" rel="noopener">Follow @{xHandle}</a>
+        <h3>Ride with us</h3>
+        <p>News, meeting alerts and calls to action on Instagram and X.</p>
+        <div class="follow-row">
+          {igUrl && <a class="btn share-ig" data-social="instagram" data-where="card" href={igUrl} target="_blank" rel="noopener">Follow on Instagram</a>}
+          <a class="btn btn-red" data-social="x" data-where="card" href={xUrl} target="_blank" rel="noopener">Follow @{xHandle} on X</a>
+        </div>
       </div>
     </div></section>
   </main>
@@ -356,7 +361,8 @@ const igUrl = instagramHandle ? `https://www.instagram.com/${instagramHandle}/` 
   <footer><div class="wrap">
     <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
     <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
-    <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
+    <SocialLinks variant="footer" />
+    <div>savejohnwayneairport.com</div>
   </div></footer>
 
   <script>

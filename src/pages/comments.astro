@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { xHandle } from "../data/site";
-const xUrl = `https://x.com/${xHandle}`;
+import SocialLinks from "../components/SocialLinks.astro";
 ---
 <Base
   title="Comments on Renaming John Wayne Airport | Save John Wayne Airport"
@@ -9,8 +8,9 @@ const xUrl = `https://x.com/${xHandle}`;
 >
   <div class="bar"><div class="wrap">
     <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
     <nav id="site-nav"><a href="/#poll">Vote</a><a href="/comments">Comments</a><a href="/#act">Write the Board</a><a href="/#decision">How They Voted</a><a href="/results">Results</a><a href="/#faq">Q&amp;A</a></nav>
+    <SocialLinks variant="bar" />
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
   </div></div>
 
   <main>
@@ -53,7 +53,8 @@ const xUrl = `https://x.com/${xHandle}`;
   <footer><div class="wrap">
     <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
     <div>A citizens' effort to keep the name John Wayne Airport, Orange County. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
-    <div><a href={xUrl} target="_blank" rel="noopener">@{xHandle}</a> · savejohnwayneairport.com</div>
+    <SocialLinks variant="footer" />
+    <div>savejohnwayneairport.com</div>
   </div></footer>
 
   <script>

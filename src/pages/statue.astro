@@ -38,6 +38,7 @@ const a = (s: { label: string; url: string }) => s;
       <p class="r-lede">The Board voted to take John Wayne's name off the airport. It has made no public decision about his statue. One supervisor says it can stay. Another says it will be moved. We're asking the Board for a clear, public commitment.</p>
       <div class="cta-row st-cta">
         <a class="btn btn-red" href="#sign">Sign on</a>
+        <a class="btn st-ghost" href="#story">His story</a>
         <a class="btn st-ghost" href="#email">Email the Board by {nextMeeting.short}</a>
       </div>
       <p class="st-count" id="st-count-hero" aria-live="polite">Loading live count</p>
@@ -177,22 +178,73 @@ const a = (s: { label: string; url: string }) => s;
       </div>
     </div></section>
 
-    <section id="about" class="alt"><div class="wrap">
+    <section id="story" class="alt"><div class="wrap">
       <div class="rule">★</div>
-      <h2>About the statue</h2>
-      <p class="sub">44 years greeting travelers at Orange County's airport</p>
+      <h2>The story of the statue</h2>
+      <p class="sub">How the Duke came to stand at Orange County's airport</p>
       <div class="ledger">
         <div class="stat"><b>9 ft</b><span>Bronze</span></div>
         <div class="stat"><b>1982</b><span>Dedicated Nov. 4</span></div>
         <div class="stat"><b>44</b><span>Years at the airport</span></div>
       </div>
-      <ul class="facts prose st-about">
-        <li>Sculptor Robert Summers made the nine-foot bronze. John Wayne Associates commissioned it, and it was cast at the Hoka Hey Foundry in Dublin, Texas.</li>
-        <li>It was dedicated to the County of Orange on November 4, 1982, and first stood on a pedestal outside the old Eddie Martin Terminal.</li>
-        <li>In March 1990 it went back to the foundry for restoration, then moved inside the new Thomas F. Riley Terminal.</li>
-        <li>Today it stands on the arrival (lower) level, between the Terminal A and B baggage claims, on a two-tier marble pedestal built low so visitors can touch it.</li>
-      </ul>
-      <p class="src" style="text-align:center">Source: <a href={sources.ocairStatue.url} target="_blank" rel="noopener">John Wayne statue history, ocair.com</a></p>
+      <ol class="st-story">
+        <li>
+          <span class="st-yr">1979</span>
+          <div>
+            <h3>A neighbor says goodbye</h3>
+            <p>John Wayne, a Newport Beach resident, died in June 1979. That same month, on June 20, the Board of Supervisors renamed the county airport in his honor.</p>
+            <p class="src"><a href={sources.ocairHistory.url} target="_blank" rel="noopener">{sources.ocairHistory.label}</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-yr">1980</span>
+          <div>
+            <h3>A self-taught Texan gets the job</h3>
+            <p>In October 1980, John Wayne Associates commissioned Robert Summers to sculpt the Duke. Summers grew up in tiny Glen Rose, Texas, and had no formal art training, his studio says, "save a short course in mixing colors at age 15."</p>
+            <p>He worked closely with the Wayne family. When Wayne's son Patrick saw the finished figure, he was quoted as saying, "this is the first time I have seen my father since he died."</p>
+            <p class="src"><a href={sources.summersWiki.url} target="_blank" rel="noopener">{sources.summersWiki.label}</a> · <a href={sources.summersAuction.url} target="_blank" rel="noopener">Scottsdale Art Auction</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-yr">1982</span>
+          <div>
+            <h3>Cast in Texas, delivered to Orange County</h3>
+            <p>The nine-foot bronze was cast at the Hoka Hey Foundry in Dublin, Texas. The Balboa Island Museum keeps color photographs of the artist delivering the statue to the airport in 1982.</p>
+            <p>On November 4, 1982, it was dedicated to the County of Orange and set on a pedestal outside the old Eddie Martin Terminal, where travelers walked past it in the open air.</p>
+            <p class="src"><a href={sources.ocairStatue.url} target="_blank" rel="noopener">OC Airport statue history</a> · <a href={sources.balboaMuseum.url} target="_blank" rel="noopener">Balboa Island Museum archive</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-yr">1990</span>
+          <div>
+            <h3>Back to the foundry, then indoors</h3>
+            <p>On March 23, 1990, the statue went back to the foundry. Summers stripped the original finish and gave it a new patina, with subtle color in the western clothes, which he said would suit indoor light better. It then moved into the lobby of the new Thomas F. Riley Terminal.</p>
+            <p class="src"><a href={sources.ocairStatue.url} target="_blank" rel="noopener">OC Airport statue history</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-yr">Today</span>
+          <div>
+            <h3>Low enough to touch</h3>
+            <p>He stands on the arrival level between the Terminal A and B baggage claims, in front of a giant American flag. The two-tier marble pedestal was built low on purpose, so visitors can walk right up and touch him.</p>
+            <p>Western fans say Summers caught Wayne's famous walk and stance, and point out the belt buckle Wayne first wore in <em>Red River</em> (1948).</p>
+            <p class="src"><a href={sources.ocairStatue.url} target="_blank" rel="noopener">OC Airport statue history</a> · <a href={sources.jadeSphinx.url} target="_blank" rel="noopener">{sources.jadeSphinx.label}</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-yr">After</span>
+          <div>
+            <h3>The sculptor's other cowboys</h3>
+            <p>Summers went on to sculpt Pioneer Plaza in Dallas: three cowboys on horseback driving more than 40 bronze longhorns across four acres, often called the most photographed landmark in Dallas.</p>
+            <p class="src"><a href={sources.summersWiki.url} target="_blank" rel="noopener">{sources.summersWiki.label}</a></p>
+          </div>
+        </li>
+      </ol>
+      <div class="st-memory">
+        <h3>Got a story about the Duke at the airport?</h3>
+        <p>A photo with him when you were a kid, a tip of the hat on the way to baggage claim, a family tradition. Share it so we can keep these memories in one place.</p>
+        <a class="btn btn-red" href="/#voices">Share your story</a>
+      </div>
     </div></section>
 
     <section id="statue-faq"><div class="wrap">
@@ -211,7 +263,7 @@ const a = (s: { label: string; url: string }) => s;
       <h2>Sources</h2>
       <p class="sub">Everything on this page, linked</p>
       <ul class="st-sources prose">
-        {[a(sources.myNewsLA), a(sources.cbsStatue), a(sources.staffReport), a(sources.minutesDec1), a(sources.lawCommentary), a(sources.boardComments), { label: "OC Airport: John Wayne statue history", url: sources.ocairStatue.url }].map((s) => (
+        {[a(sources.myNewsLA), a(sources.cbsStatue), a(sources.staffReport), a(sources.minutesDec1), a(sources.lawCommentary), a(sources.boardComments), { label: "OC Airport: John Wayne statue history", url: sources.ocairStatue.url }, a(sources.ocairHistory), a(sources.summersWiki), a(sources.summersAuction), a(sources.balboaMuseum), a(sources.jadeSphinx)].map((s) => (
           <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
         ))}
       </ul>

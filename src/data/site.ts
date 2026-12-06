@@ -27,6 +27,10 @@ export const sources = {
   staffReport: { label: "County staff report, item S37K, Dec 1, 2026", url: "https://ocagendaext.oc.gov/ExtDocViewer/27d9e205-e4da-4b59-bd4c-017512db1eef" },
   minutesDec1: { label: "Board summary action minutes, Dec 1, 2026", url: "https://ocagendaext.oc.gov/ExtDocViewer/3668c42b-ac39-49ff-b669-22072b928fb7" },
   boardComments: { label: "board.oc.gov: meetings and public comment", url: "https://board.oc.gov/meetings-agendas" },
+  summersWiki: { label: "Wikipedia: Robert Summers (artist)", url: "https://en.wikipedia.org/wiki/Robert_Summers_(artist)" },
+  summersAuction: { label: "Scottsdale Art Auction: John Wayne by Robert Summers", url: "https://scottsdaleartauction.com/artwork/john-wayne-3/" },
+  balboaMuseum: { label: "Balboa Island Museum archive: delivering the statue, 1982", url: "https://hub.catalogit.app/balboa-island-museum-newport-beach/folder/entry/70780940-e0ec-11ea-bfaf-ed161ecdd4a9" },
+  jadeSphinx: { label: "The Jade Sphinx blog, Oct 11, 2011", url: "http://thejadesphinx.blogspot.com/2011/10/john-wayne-statue-at-john-wayne-airport.html" },
   usaToday: { label: "USA Today via Spokesman-Review, Dec 1, 2026", url: "https://www.spokesman.com/stories/2026/dec/01/john-wayne-airport-to-drop-name-after-county-board/" },
 };
 

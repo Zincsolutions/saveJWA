@@ -48,7 +48,7 @@ export const decisionFacts = [
   "Supervisor Nguyen questioned the cost of the change and rejected the claim that it would be insignificant. The assistant airport director told supervisors the full cost of the name change has not yet been determined.",
   "Chaffee also pointed to the 2028 Olympics, saying a name tied to the region could help promote Orange County to an international audience.",
   'Ethan Wayne, the actor\'s son and president of John Wayne Enterprises, said the family was disappointed: "While we are disappointed, we recognize that the decision rests with the Board."',
-  'Chaffee said the 9-foot bronze statue "can stay. It\'s a work of art." On Dec. 3, CBS Los Angeles reported Vice Chair Foley saying the statue will be moved and that what happens to it has not been decided. The Board has made no formal decision about the statue. <a href="/statue">Read more and sign on to keep it</a>.',
+  'Chaffee said the 9-foot bronze statue "can stay. It\'s a work of art." On Dec. 3, CBS Los Angeles reported Vice Chair Foley saying the statue will be moved and that what happens to it has not been decided. The Board has made no formal decision about the statue.',
   'The same day, U.S. Rep. Ken Calvert introduced the John Wayne Airport Preservation Act, which would require the airport to be known as "John Wayne Airport" for all federal purposes.',
 ];
 
@@ -126,7 +126,7 @@ export const faqs: { q: string; a: string }[] = [
   { q: "When was the airport named after John Wayne?",
     a: "The Orange County Board of Supervisors named it John Wayne Airport, Orange County, on June 20, 1979, to honor the film star and Newport Beach resident, who died that month. It carried the name for 47 years." },
   { q: "Will the John Wayne statue be removed?",
-    a: "It is not settled. Chairman Chaffee said on Dec. 1 that the statue \"can stay. It's a work of art.\" On Dec. 3, CBS Los Angeles reported that Vice Chair Katrina Foley said the statue will be moved, and Foley said what will happen to it \"has not yet been determined.\" The Board has not voted on the statue. Residents can sign on at savejohnwayneairport.com/statue to ask the Board to formally commit to keeping it at the airport." },
+    a: "It is not settled. Chairman Chaffee said on Dec. 1 that the statue \"can stay. It's a work of art.\" On Dec. 3, CBS Los Angeles reported that Vice Chair Katrina Foley said the statue will be moved, and Foley said what will happen to it \"has not yet been determined.\" The Board has not voted on the statue." },
   { q: "Can the renaming still be stopped?",
     a: "The Board can revisit its own decisions, and a new supervisor takes Chaffee's seat in January 2027. On the same day as the vote, U.S. Rep. Ken Calvert introduced the John Wayne Airport Preservation Act, which would require the \"John Wayne Airport\" name for all federal purposes. A separate Change.org petition asking the Board to restore the name has drawn thousands of signatures. Residents can email all five supervisors at response@ocgov.com, call their offices, and speak during public comment at Board meetings." },
   { q: "How can I tell the Board to keep the name John Wayne Airport?",

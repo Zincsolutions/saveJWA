@@ -1,0 +1,324 @@
+---
+import Base from "../layouts/Base.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import {
+  sources, xHandle, clerkCommentEmail, nextMeeting, statueSubject, statueEmailBody, statueFaqs,
+} from "../data/site";
+
+const enc = encodeURIComponent;
+const to = clerkCommentEmail;
+const links = {
+  gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
+  outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(to)}&subject=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
+  office: `https://outlook.office.com/mail/deeplink/compose?to=${enc(to)}&subject=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
+  yahoo: `https://compose.mail.yahoo.com/?to=${enc(to)}&subject=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
+  app: `mailto:${to}?subject=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
+};
+const pageUrl = "https://savejohnwayneairport.com/statue";
+const shareText = "The Board took John Wayne's name off our airport. Now one supervisor says his statue will be moved. Sign on to keep it where it stands:";
+const a = (s: { label: string; url: string }) => s;
+---
+<Base
+  title="John Wayne Statue at the Airport: Will It Be Moved? | Save John Wayne Airport"
+  description="One supervisor says the John Wayne statue at the airport can stay. Another says it will be moved. Read what's known, sign on to keep the statue where it stands, and email the Board before the Dec. 15 meeting."
+  faqs={statueFaqs}
+>
+  <div class="bar"><div class="wrap">
+    <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
+    <nav id="site-nav"><a href="/#poll">Vote</a><a href="/statue">The Statue</a><a href="/#voices">Comments</a><a href="/#act">Write the Board</a><a href="/#decision">How They Voted</a><a href="/results">Results</a><a href="/#faq">Q&amp;A</a></nav>
+    <SocialLinks variant="bar" />
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+  </div></div>
+
+  <main class="spage">
+    <header class="r-hero st-hero"><div class="wrap">
+      <a class="r-back" href="/">&larr; Back to the homepage</a>
+      <p class="eyebrow">The John Wayne statue</p>
+      <h1>Keep the Duke standing where he stands.</h1>
+      <p class="r-lede">The Board voted to take John Wayne's name off the airport. It has made no public decision about his statue. One supervisor says it can stay. Another says it will be moved. We're asking the Board for a clear, public commitment.</p>
+      <div class="cta-row st-cta">
+        <a class="btn btn-red" href="#sign">Sign on</a>
+        <a class="btn st-ghost" href="#email">Email the Board by {nextMeeting.short}</a>
+      </div>
+      <p class="st-count" id="st-count-hero" aria-live="polite">Loading live count</p>
+    </div></header>
+
+    <section id="known"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>What we know</h2>
+      <p class="sub">Two supervisors, two different answers</p>
+      <ol class="st-ledger">
+        <li>
+          <span class="st-date">Dec. 1, 2026</span>
+          <div>
+            <h3>Chairman Doug Chaffee: "that can stay"</h3>
+            <blockquote>"We've got that big statue of him that's there and that can stay. It's a work of art."</blockquote>
+            <p class="src">Source: <a href={sources.myNewsLA.url} target="_blank" rel="noopener">{sources.myNewsLA.label}</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-date">Dec. 1, 2026</span>
+          <div>
+            <h3>The Board votes 3–2 to rename the airport</h3>
+            <p>The county staff report directs officials to change the name back to Orange County Airport and "to take all necessary action to implement the name change." It does not mention the statue.</p>
+            <p class="src">Sources: <a href={sources.staffReport.url} target="_blank" rel="noopener">{sources.staffReport.label}</a> · <a href={sources.minutesDec1.url} target="_blank" rel="noopener">{sources.minutesDec1.label}</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="st-date">Dec. 3, 2026</span>
+          <div>
+            <h3>Crews start taking his name off the airport</h3>
+            <p>Two days after the vote, crews began removing John Wayne's name. Foley said she hopes all physical signage is removed by the end of December.</p>
+            <p class="src">Source: <a href={sources.cbsStatue.url} target="_blank" rel="noopener">{sources.cbsStatue.label}</a></p>
+          </div>
+        </li>
+        <li class="st-hl">
+          <span class="st-date">Dec. 3, 2026</span>
+          <div>
+            <h3>Vice Chair Katrina Foley: the statue "will be moved"</h3>
+            <p>CBS Los Angeles reported that Foley said the statue between Terminals A and B will be moved. She also said:</p>
+            <blockquote>"It has not yet been determined as to what will happen with the statue."</blockquote>
+            <p>CBS reported stanchions now stand around the statue to protect it from damage.</p>
+            <p class="src">Source: <a href={sources.cbsStatue.url} target="_blank" rel="noopener">{sources.cbsStatue.label}</a></p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="st-unknown">
+        <h3>What nobody has answered yet</h3>
+        <ul class="facts">
+          <li>Will the statue stay where it is, between Terminals A and B?</li>
+          <li>Has anyone told airport staff to move, store or give away the statue?</li>
+          <li>Can it be moved without another public vote of the Board?</li>
+          <li>Were there any conditions when it was dedicated to the County in 1982?</li>
+          <li>Will the public get notice and a hearing before anything happens to it?</li>
+        </ul>
+        <p>We are not claiming a removal has been ordered. We're asking for a clear, public answer before one is.</p>
+      </div>
+    </div></section>
+
+    <section id="sign" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Sign on: keep the statue at the airport</h2>
+      <p class="sub">Name and ZIP. Takes ten seconds.</p>
+      <div class="st-sign">
+        <div class="st-ask">
+          <p class="st-ask-k">Our ask to the Orange County Board of Supervisors</p>
+          <p class="st-ask-t">Commit in a public vote that the bronze John Wayne statue stays where it stands at the airport, and that it will not be moved, stored or given away without a public hearing.</p>
+          <p class="st-count st-count-dark" id="st-count" aria-live="polite">Loading live count</p>
+        </div>
+        <form class="panel st-form" id="st-form" novalidate>
+          <label for="st-name">Your name</label>
+          <input id="st-name" name="name" autocomplete="name" maxlength="60" required />
+          <label for="st-zip">ZIP code</label>
+          <input id="st-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}" maxlength="5" required />
+          <label for="st-email">Email <span class="st-opt">(optional)</span></label>
+          <input id="st-email" name="email" type="email" autocomplete="email" maxlength="120" />
+          <label class="consent"><input type="checkbox" id="st-consent" /> Email me updates about the statue and the airport name. We never sell or share your email.</label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="st-hp" aria-hidden="true" />
+          <div id="ts-st"></div>
+          <button class="btn btn-red st-submit" type="submit">Add my name</button>
+          <p class="status" id="st-status" aria-live="polite"></p>
+          <p class="st-fine">One sign-on per device. Your name and ZIP may be delivered to the Board with the sign-on list; your email is never shown or shared. Counts are people who signed on this site, not a scientific survey.</p>
+        </form>
+        <div class="panel st-done" id="st-done" hidden>
+          <h3>Thank you. You're on the list.</h3>
+          <p>Now make it official: an email to the Board before {nextMeeting.short} goes into the public record.</p>
+          <a class="btn btn-red" href="#email">Email the Board now</a>
+          <p class="st-share-k">Then pass it on</p>
+          <div class="st-share">
+            <button class="btn share-ig" type="button" data-share="instagram">Instagram</button>
+            <a class="btn btn-outline" data-share="facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${enc(pageUrl + "?ref=facebook")}`} target="_blank" rel="noopener">Facebook</a>
+            <a class="btn btn-outline" data-share="x" href={`https://x.com/intent/post?text=${enc(shareText)}&url=${enc(pageUrl + "?ref=x")}&via=${xHandle}`} target="_blank" rel="noopener">X</a>
+            <a class="btn btn-outline" data-share="text" href={`sms:?&body=${enc(shareText + " " + pageUrl + "?ref=text")}`}>Text</a>
+            <button class="btn btn-outline" type="button" data-share="copy">Copy link</button>
+          </div>
+          <p class="status" id="st-share-status" aria-live="polite" data-share-text={shareText}></p>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="email"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Email the Board before {nextMeeting.short}</h2>
+      <p class="sub">Put it in the official record</p>
+      <div class="act-grid">
+        <div class="panel feature">
+          <p>The Board's next meeting is <strong>{nextMeeting.label}</strong>. The county says written comments emailed to the Clerk of the Board <strong>before the meeting starts</strong> go to the supervisors and become part of the meeting's administrative record.</p>
+          <label for="msg">Your letter (edit it, make it yours)</label>
+          <textarea id="msg" rows="12">{statueEmailBody}</textarea>
+          <h4 class="send-h">Send it from the email you use</h4>
+          <p class="send-note">Tap yours. A new email opens with the address, subject and your letter filled in. Then press Send.</p>
+          <div class="send-grid">
+            <a class="send-opt" data-svc="gmail" href={links.gmail} target="_blank" rel="noopener"><b>Gmail</b><span>Google</span></a>
+            <a class="send-opt" data-svc="outlook" href={links.outlook} target="_blank" rel="noopener"><b>Outlook.com</b><span>Hotmail, Live, MSN</span></a>
+            <a class="send-opt" data-svc="office" href={links.office} target="_blank" rel="noopener"><b>Microsoft 365</b><span>Outlook for work or business</span></a>
+            <a class="send-opt" data-svc="yahoo" href={links.yahoo} target="_blank" rel="noopener"><b>Yahoo Mail</b><span>Yahoo, AT&amp;T, SBC</span></a>
+            <a class="send-opt" data-svc="app" href={links.app}><b>My email app</b><span>iPhone Mail, Outlook app, others</span></a>
+          </div>
+          <div class="send-copy">
+            <p><b>Any other email?</b> Copy these three, start a new email, and paste them in.</p>
+            <div class="copyrow"><span>To</span><code id="addr">{to}</code><button class="small-btn" type="button" data-copy="addr">Copy</button></div>
+            <div class="copyrow"><span>Subject</span><code id="subj">{statueSubject}</code><button class="small-btn" type="button" data-copy="subj">Copy</button></div>
+            <div class="copyrow"><span>Letter</span><code>Your letter above</code><button class="small-btn" type="button" data-copy="msg">Copy</button></div>
+          </div>
+          <p class="status" id="copy-status" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <h3>Speak at the meeting</h3>
+          <p>{nextMeeting.label}, {nextMeeting.place}. Anyone can speak during public comment, in person or remotely.</p>
+          <a href={sources.boardComments.url} target="_blank" rel="noopener">Agenda and how to speak →</a>
+        </div>
+        <div class="panel">
+          <h3>Call your supervisor</h3>
+          <p>Ask one question: will the Board formally commit to keeping the statue at the airport?</p>
+          <a href="/#supervisors">Phone numbers for all five →</a>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="about" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>About the statue</h2>
+      <p class="sub">44 years greeting travelers at Orange County's airport</p>
+      <div class="ledger">
+        <div class="stat"><b>9 ft</b><span>Bronze</span></div>
+        <div class="stat"><b>1982</b><span>Dedicated Nov. 4</span></div>
+        <div class="stat"><b>44</b><span>Years at the airport</span></div>
+      </div>
+      <ul class="facts prose st-about">
+        <li>Sculptor Robert Summers made the nine-foot bronze. John Wayne Associates commissioned it, and it was cast at the Hoka Hey Foundry in Dublin, Texas.</li>
+        <li>It was dedicated to the County of Orange on November 4, 1982, and first stood on a pedestal outside the old Eddie Martin Terminal.</li>
+        <li>In March 1990 it went back to the foundry for restoration, then moved inside the new Thomas F. Riley Terminal.</li>
+        <li>Today it stands on the arrival (lower) level, between the Terminal A and B baggage claims, on a two-tier marble pedestal built low so visitors can touch it.</li>
+      </ul>
+      <p class="src" style="text-align:center">Source: <a href={sources.ocairStatue.url} target="_blank" rel="noopener">John Wayne statue history, ocair.com</a></p>
+    </div></section>
+
+    <section id="statue-faq"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Questions about the statue</h2>
+      <p class="sub">Plain answers, with sources</p>
+      <div class="faq-list">
+        {statueFaqs.map((f) => (
+          <article class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></article>
+        ))}
+      </div>
+    </div></section>
+
+    <section id="sources" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Sources</h2>
+      <p class="sub">Everything on this page, linked</p>
+      <ul class="st-sources prose">
+        {[a(sources.myNewsLA), a(sources.cbsStatue), a(sources.staffReport), a(sources.minutesDec1), a(sources.lawCommentary), a(sources.boardComments), { label: "OC Airport: John Wayne statue history", url: sources.ocairStatue.url }].map((s) => (
+          <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+        ))}
+      </ul>
+      <p class="note">Something wrong or out of date? Message us on X <a href={`https://x.com/${xHandle}`} target="_blank" rel="noopener">@{xHandle}</a> and we'll fix it.</p>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap">
+    <div style="font:400 1.4rem var(--f-display)">Save John Wayne Airport</div>
+    <div>A citizens' effort to keep the name John Wayne Airport, Orange County, and the John Wayne statue where it stands. Not affiliated with the County of Orange, John Wayne Airport, or the Wayne family. This site uses anonymous analytics, including session replays with everything you type hidden, to count visits and improve the site. We never share your email.</div>
+    <SocialLinks variant="footer" />
+    <div>savejohnwayneairport.com</div>
+  </div></footer>
+
+  <script>
+    const menuBtn = document.getElementById("menu-btn")!;
+    const nav = document.getElementById("site-nav")!;
+    const setMenu = (open: boolean) => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    const track = (event: string, props: Record<string, unknown> = {}) => { try { (window as any).posthog?.capture(event, props); } catch {} };
+
+    // Live count: never shows placeholder zeros.
+    const fmt = (n: number) => n.toLocaleString();
+    const countEls = [document.getElementById("st-count")!, document.getElementById("st-count-hero")!];
+    const showCount = (j: { total: number; oc: number }) => {
+      const text = j.total > 0
+        ? `${fmt(j.total)} ${j.total === 1 ? "person has" : "people have"} signed on this site${j.oc ? ` · ${fmt(j.oc)} with Orange County ZIP codes` : ""}`
+        : "Be one of the first to sign.";
+      countEls.forEach((el) => { el.textContent = text; });
+    };
+
+    // Invisible bot check (Cloudflare Turnstile), active once a site key is configured
+    let tsId: string | null = null; let tsTok = "";
+    const tsStart = (key: string | null) => {
+      if (!key) return; const w = window as any;
+      w.onTsSt = () => { tsId = w.turnstile.render("#ts-st", { sitekey: key, callback: (t: string) => { tsTok = t; }, "expired-callback": () => { tsTok = ""; } }); };
+      const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTsSt&render=explicit"; sc.async = true; document.head.append(sc);
+    };
+
+    const form = document.getElementById("st-form") as HTMLFormElement;
+    const done = document.getElementById("st-done")!;
+    const status = document.getElementById("st-status")!;
+    const showDone = () => { form.hidden = true; done.hidden = false; };
+    (async () => {
+      try {
+        const r = await fetch("/api/statue"); if (!r.ok) throw 0;
+        const j = await r.json(); showCount(j); if (j.signed) showDone(); tsStart(j.turnstileSiteKey);
+      } catch { countEls.forEach((el) => { if (el.textContent === "Loading live count") el.textContent = ""; }); }
+    })();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+      if (v("name").length < 2) { status.textContent = "Please enter your name."; return; }
+      if (!/^\d{5}$/.test(v("zip"))) { status.textContent = "Enter a 5-digit ZIP code."; return; }
+      const btn = form.querySelector("button[type=submit]") as HTMLButtonElement; btn.disabled = true; status.textContent = "Adding your name…";
+      try {
+        const r = await fetch("/api/statue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+          name: v("name"), zip: v("zip"), email: v("email"), website: v("website"),
+          consent: (document.getElementById("st-consent") as HTMLInputElement).checked, token: tsTok }) });
+        const j = await r.json();
+        if (typeof j.total === "number") showCount(j);
+        if (r.ok || j.signed) { track("statue_signed", { with_email: !!v("email") }); showDone(); done.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else status.textContent = j.error || "Something went wrong. Try again.";
+      } catch { status.textContent = "Couldn't reach the server. Check your connection and try again."; }
+      finally { btn.disabled = false; tsTok = ""; const w = window as any; if (w.turnstile && tsId) w.turnstile.reset(tsId); }
+    });
+
+    // Share after signing
+    const shareStatus = document.getElementById("st-share-status")!;
+    document.querySelectorAll<HTMLElement>("[data-share]").forEach((el) => el.addEventListener("click", async () => {
+      track("statue_share_tapped", { channel: el.dataset.share });
+      if (el.dataset.share === "instagram") {
+        // Instagram has no web share link: copy the message and link, then open Instagram to paste into a Story or message.
+        try { await navigator.clipboard.writeText(`${document.querySelector<HTMLElement>("[data-share-text]")?.dataset.shareText} ${location.origin}/statue?ref=instagram`); shareStatus.textContent = "Message copied. Paste it into your Instagram Story or a message."; } catch {}
+        window.open("https://www.instagram.com/", "_blank", "noopener");
+      }
+      if (el.dataset.share === "copy") {
+        const link = location.origin + "/statue?ref=copy";
+        try { await navigator.clipboard.writeText(link); shareStatus.textContent = "Link copied. Paste it anywhere."; } catch { shareStatus.textContent = link; }
+      }
+    }));
+
+    // Email the Board: keep the prefilled links in step with the edited letter
+    const msg = document.getElementById("msg") as HTMLTextAreaElement;
+    const st = document.getElementById("copy-status")!;
+    const setMail = () => {
+      const e = encodeURIComponent, to = e(document.getElementById("addr")!.textContent || ""), su = e(document.getElementById("subj")!.textContent || ""), b = e(msg.value);
+      const u: Record<string, string> = {
+        gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${b}`,
+        outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${b}`,
+        office: `https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${b}`,
+        yahoo: `https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${b}`,
+        app: `mailto:${decodeURIComponent(to)}?subject=${su}&body=${b}`,
+      };
+      document.querySelectorAll<HTMLAnchorElement>(".send-opt").forEach((a) => { a.href = u[a.dataset.svc!]; });
+    };
+    document.querySelectorAll<HTMLAnchorElement>(".send-opt").forEach((a) => a.addEventListener("click", () => track("board_email_opened", { service: a.dataset.svc, topic: "statue" })));
+    msg.addEventListener("input", setMail);
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const el = document.getElementById(b.dataset.copy!)!;
+        const text = el instanceof HTMLTextAreaElement ? el.value : el.textContent || "";
+        try { await navigator.clipboard.writeText(text); st.textContent = "Copied. Now paste it into your new email."; const t = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = t; }, 2000); }
+        catch { if (el instanceof HTMLTextAreaElement) { el.focus(); el.select(); } st.textContent = "Selected. Press Ctrl+C or Cmd+C to copy."; }
+      });
+    });
+  </script>
+</Base>

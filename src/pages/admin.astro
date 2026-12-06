@@ -18,6 +18,7 @@ import Base from "../layouts/Base.astro";
         <button class="small-btn" data-tab="rejected" type="button">Rejected</button>
         <button class="small-btn" data-tab="votes" type="button">Held votes</button>
         <button class="small-btn" data-tab="signups" type="button">Signups</button>
+        <button class="small-btn" data-tab="statue" type="button">Statue sign-ons</button>
       </div>
       <p class="status" id="count" aria-live="polite"></p>
       <ul class="feed" id="list" style="max-height:none"></ul>
@@ -86,7 +87,48 @@ import Base from "../layouts/Base.astro";
       }
     }
 
+    async function loadStatue() {
+      const r = await api("/api/admin-statue");
+      if (r.status === 401 || r.status === 429) { panel.hidden = true; loginForm.hidden = false; loginStatus.textContent = r.status === 429 ? "Too many wrong tries from this network. Wait 15 minutes, then try again." : "That token didn't work. Paste the exact value you saved in Cloudflare."; sessionStorage.removeItem("savejwa-admin"); token = ""; return; }
+      loginForm.hidden = true; panel.hidden = false;
+      const { counts, groups, recent } = await r.json();
+      const c: Record<string, { n: number; oc: number }> = {};
+      for (const x of counts) c[x.status] = x;
+      const g = (k: string) => `${c[k]?.n ?? 0} ${k}${k === "counted" ? ` (${c[k]?.oc ?? 0} with OC ZIP codes)` : ""}`;
+      count.textContent = `Statue sign-ons: ${g("counted")} · ${g("held")} · ${g("rejected")}`;
+      list.replaceChildren();
+      const top = document.createElement("li"); top.className = "post";
+      const dl = document.createElement("button"); dl.type = "button"; dl.className = "btn btn-ink"; dl.textContent = "Download all as CSV";
+      dl.addEventListener("click", async () => {
+        const res = await api("/api/admin-statue?format=csv"); const blob = await res.blob();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "savejwa-statue-signers.csv"; a.click(); URL.revokeObjectURL(a.href);
+      });
+      top.append(dl); list.append(top);
+      for (const grp of groups) {
+        const li = document.createElement("li"); li.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = `Held: ${grp.reason} · ${grp.n}`;
+        const tm = document.createElement("time"); tm.textContent = `${new Date(grp.first).toLocaleString()} – ${new Date(grp.last).toLocaleTimeString()}`;
+        h.append(who, tm);
+        const row = document.createElement("div"); row.className = "cta-row"; row.style.justifyContent = "flex-start"; row.style.marginTop = "10px";
+        for (const [action, label] of [["approve", "Count all"], ["reject", "Reject all"]]) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "small-btn"; b.textContent = label;
+          b.addEventListener("click", async () => { await api("/api/admin-statue", { method: "POST", body: JSON.stringify({ reason: grp.reason, action }) }); loadStatue(); });
+          row.append(b);
+        }
+        li.append(h, row); list.append(li);
+      }
+      for (const s of recent) {
+        const row = document.createElement("li"); row.className = "post";
+        const h = document.createElement("header");
+        const who = document.createElement("span"); who.textContent = `${s.name} · ${s.zip}${s.email ? " · " + s.email : ""}${s.status !== "counted" ? " · " + s.status : ""}`;
+        const tm = document.createElement("time"); tm.textContent = new Date(s.created_at).toLocaleString();
+        h.append(who, tm); row.append(h); list.append(row);
+      }
+    }
+
     async function load() {
+      if (tab === "statue") return loadStatue();
       if (tab === "votes") return loadVotes();
       if (tab === "signups") return loadSignups();
       const r = await api(`/api/admin?status=${tab}`);

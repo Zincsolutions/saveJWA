@@ -22,6 +22,11 @@ export const sources = {
   ocairStatue: { label: "John Wayne statue", url: "https://www.ocair.com/about/news-info/jwa-overview/john-wayne-statue" },
   wikipedia: { label: "Wikipedia", url: "https://en.wikipedia.org/wiki/John_Wayne_Airport" },
   patch: { label: "Patch, Dec 1, 2026", url: "https://patch.com/california/newportbeach/john-wayne-airport-will-be-renamed-after-divisive-vote-oc-supervisors-say" },
+  cbsStatue: { label: "CBS Los Angeles, Dec 3, 2026", url: "https://www.cbsnews.com/losangeles/news/orange-county-airport-john-wayne-name-statue-remove/" },
+  lawCommentary: { label: "Law Commentary, Dec 2, 2026", url: "https://www.lawcommentary.com/articles/john-wayne-airport-name-change-federal-pushback" },
+  staffReport: { label: "County staff report, item S37K, Dec 1, 2026", url: "https://ocagendaext.oc.gov/ExtDocViewer/27d9e205-e4da-4b59-bd4c-017512db1eef" },
+  minutesDec1: { label: "Board summary action minutes, Dec 1, 2026", url: "https://ocagendaext.oc.gov/ExtDocViewer/3668c42b-ac39-49ff-b669-22072b928fb7" },
+  boardComments: { label: "board.oc.gov: meetings and public comment", url: "https://board.oc.gov/meetings-agendas" },
   usaToday: { label: "USA Today via Spokesman-Review, Dec 1, 2026", url: "https://www.spokesman.com/stories/2026/dec/01/john-wayne-airport-to-drop-name-after-county-board/" },
 };
 
@@ -39,7 +44,7 @@ export const decisionFacts = [
   "Supervisor Nguyen questioned the cost of the change and rejected the claim that it would be insignificant. The assistant airport director told supervisors the full cost of the name change has not yet been determined.",
   "Chaffee also pointed to the 2028 Olympics, saying a name tied to the region could help promote Orange County to an international audience.",
   'Ethan Wayne, the actor\'s son and president of John Wayne Enterprises, said the family was disappointed: "While we are disappointed, we recognize that the decision rests with the Board."',
-  'The 9-foot bronze statue of John Wayne stays. Chaffee called it "a work of art."',
+  'Chaffee said the 9-foot bronze statue "can stay. It\'s a work of art." On Dec. 3, CBS Los Angeles reported Vice Chair Foley saying the statue will be moved and that what happens to it has not been decided. The Board has made no formal decision about the statue. <a href="/statue">Read more and sign on to keep it</a>.',
   'The same day, U.S. Rep. Ken Calvert introduced the John Wayne Airport Preservation Act, which would require the airport to be known as "John Wayne Airport" for all federal purposes.',
 ];
 
@@ -117,7 +122,7 @@ export const faqs: { q: string; a: string }[] = [
   { q: "When was the airport named after John Wayne?",
     a: "The Orange County Board of Supervisors named it John Wayne Airport, Orange County, on June 20, 1979, to honor the film star and Newport Beach resident, who died that month. It carried the name for 47 years." },
   { q: "Will the John Wayne statue be removed?",
-    a: "No. The 9-foot bronze statue of John Wayne by Robert Summers stays at the airport. Chairman Chaffee called it \"a work of art.\"" },
+    a: "It is not settled. Chairman Chaffee said on Dec. 1 that the statue \"can stay. It's a work of art.\" On Dec. 3, CBS Los Angeles reported that Vice Chair Katrina Foley said the statue will be moved, and Foley said what will happen to it \"has not yet been determined.\" The Board has not voted on the statue. Residents can sign on at savejohnwayneairport.com/statue to ask the Board to formally commit to keeping it at the airport." },
   { q: "Can the renaming still be stopped?",
     a: "The Board can revisit its own decisions, and a new supervisor takes Chaffee's seat in January 2027. On the same day as the vote, U.S. Rep. Ken Calvert introduced the John Wayne Airport Preservation Act, which would require the \"John Wayne Airport\" name for all federal purposes. A separate Change.org petition asking the Board to restore the name has drawn thousands of signatures. Residents can email all five supervisors at response@ocgov.com, call their offices, and speak during public comment at Board meetings." },
   { q: "How can I tell the Board to keep the name John Wayne Airport?",
@@ -142,3 +147,33 @@ export const petition = {
   url: "https://www.change.org/p/restore-john-wayne-airport-s-rightful-name-bring-back-the-duke",
   label: "Change.org petition",
 };
+
+// ---- John Wayne statue page (/statue) ----
+// Clerk of the Board address: comments received before a meeting starts go to the supervisors and into the administrative record (board.oc.gov).
+export const clerkCommentEmail = "comments@cob.oc.gov";
+export const nextMeeting = { label: "Tuesday, December 15, 2026, 9:30 a.m.", short: "Dec. 15", place: "Board Hearing Room, County Administration North, 400 W. Civic Center Dr., Santa Ana" };
+export const statueSubject = "Public comment for Dec. 15: keep the John Wayne statue at the airport";
+export const statueEmailBody = `Dear Chairman Chaffee and Supervisors,
+
+Please include this comment in the record for your December 15, 2026 meeting.
+
+The nine-foot bronze statue of John Wayne by Robert Summers has stood at our county airport since it was dedicated to the County on November 4, 1982. Chairman Chaffee said on December 1 that the statue "can stay." On December 3, Vice Chair Foley was reported as saying it will be moved and that its future has not been determined.
+
+Residents deserve a clear answer. I ask the Board to formally commit, in a public vote, that the John Wayne statue will stay where it is at the airport, and that it will not be moved, stored or given away without a public hearing.
+
+Respectfully,
+[Your name]
+[Your city and ZIP]`;
+
+export const statueFaqs: { q: string; a: string }[] = [
+  { q: "Is the John Wayne statue being removed from the airport?",
+    a: "No decision has been made in public. Chairman Doug Chaffee said, as reported by MyNewsLA on Dec. 1: \"We've got that big statue of him that's there and that can stay. It's a work of art.\" On Dec. 3, CBS Los Angeles reported that Vice Chair Katrina Foley said the statue will be moved, and Foley said \"it has not yet been determined as to what will happen with the statue.\" The Board's Dec. 1 action renamed the airport and does not mention the statue." },
+  { q: "Where is the John Wayne statue at the airport?",
+    a: "On the arrival (lower) level, between the baggage claim areas of Terminals A and B in the Thomas F. Riley Terminal. It first stood outside the old Eddie Martin Terminal and moved inside after a 1990 restoration." },
+  { q: "Who made the John Wayne statue?",
+    a: "Sculptor Robert Summers. John Wayne Associates commissioned the nine-foot bronze, cast at the Hoka Hey Foundry in Dublin, Texas, and it was dedicated to the County of Orange on November 4, 1982." },
+  { q: "Is the statue part of the name change?",
+    a: "Not on paper. The county staff report for the Dec. 1 vote directs officials to change the airport's name back to Orange County Airport and to take the steps needed to carry that out. It does not mention the statue. Crews began removing John Wayne's name from airport signs on Dec. 3." },
+  { q: "How can I help keep the John Wayne statue at the airport?",
+    a: "Sign on at savejohnwayneairport.com/statue, then email the Board at comments@cob.oc.gov before the Dec. 15, 2026 meeting starts at 9:30 a.m. The county says written comments received before a meeting begins go to the supervisors and become part of the meeting's administrative record. You can also speak in person or remotely during public comment." },
+];

@@ -22,6 +22,8 @@ const a = (s: { label: string; url: string }) => s;
   title="John Wayne Statue at the Airport: Will It Be Moved? | Save John Wayne Airport"
   description="One supervisor says the John Wayne statue at the airport can stay. Another says it will be moved. Read what's known, sign on to keep the statue where it stands, and email the Board before the Dec. 15 meeting."
   faqs={statueFaqs}
+  image="/brand/og-statue.jpg"
+  imageAlt="The bronze John Wayne statue at the airport: Keep the Duke standing where he stands"
 >
   <div class="bar"><div class="wrap">
     <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
@@ -31,18 +33,26 @@ const a = (s: { label: string; url: string }) => s;
   </div></div>
 
   <main class="spage">
-    <header class="r-hero st-hero"><div class="wrap">
-      <a class="r-back" href="/">&larr; Back to the homepage</a>
-      <p class="eyebrow">The John Wayne statue</p>
-      <h1>Keep the Duke standing where he stands.</h1>
-      <p class="r-lede">The Board voted to take John Wayne's name off the airport. It has made no public decision about his statue. One supervisor says it can stay. Another says it will be moved. We're asking the Board for a clear, public commitment.</p>
-      <div class="cta-row st-cta">
-        <a class="btn btn-red" href="#sign">Sign on</a>
-        <a class="btn st-ghost" href="#story">His story</a>
-        <a class="btn st-ghost" href="#email">Email the Board by {nextMeeting.short}</a>
+    <header class="st-hero">
+      <div class="st-hero-media">
+        <picture>
+          <source type="image/webp" srcset="/img/duke-statue-640.webp 640w, /img/duke-statue-1024.webp 1024w" sizes="(min-width: 900px) 50vw, 100vw" />
+          <img src="/img/duke-statue-1024.jpg" srcset="/img/duke-statue-640.jpg 640w, /img/duke-statue-1024.jpg 1024w" sizes="(min-width: 900px) 50vw, 100vw" alt="The nine-foot bronze John Wayne statue at the airport, mid-stride beneath a giant American flag" width="1024" height="1535" fetchpriority="high" />
+        </picture>
       </div>
-      <p class="st-count" id="st-count-hero" aria-live="polite">Loading live count</p>
-    </div></header>
+      <div class="st-hero-copy">
+        <a class="r-back" href="/">&larr; Back to the homepage</a>
+        <p class="eyebrow">The John Wayne statue · Since 1982</p>
+        <h1>Keep the Duke standing where he stands.</h1>
+        <p class="st-lede">The Board voted to take John Wayne's name off the airport. It has made no public decision about his statue. One supervisor says it can stay. Another says it will be moved. We're asking the Board for a clear, public commitment.</p>
+        <div class="st-cta">
+          <a class="btn btn-red" href="#sign">Sign on</a>
+          <a class="btn st-ghost" href="#email">Email the Board by {nextMeeting.short}</a>
+          <a class="btn st-ghost" href="#story">His story</a>
+        </div>
+        <p class="st-count" id="st-count-hero" aria-live="polite">Loading live count</p>
+      </div>
+    </header>
 
     <section id="known"><div class="wrap">
       <div class="rule">★</div>

@@ -1,16 +1,18 @@
 ---
 import "../styles/global.css";
 import { posthogKey, posthogHost } from "../data/site";
-interface Props { title?: string; description?: string; noindex?: boolean; faqs?: { q: string; a: string }[] }
+interface Props { title?: string; description?: string; noindex?: boolean; faqs?: { q: string; a: string }[]; image?: string; imageAlt?: string }
 const {
   title = "Save John Wayne Airport | Orange County Board Votes 3–2 to Rename It",
   description = "On Dec. 1, 2026, three Orange County supervisors voted to take John Wayne's name off the airport and call it Orange County Airport. See who voted, cast your vote, and tell the Board to keep it.",
   noindex = false,
   faqs = [],
+  image,
+  imageAlt = "Save John Wayne Airport: three votes, three million of us, zero say",
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const site = Astro.site!.href.replace(/\/$/, "");
-const ogImage = `${site}/brand/og-card.png`;
+const ogImage = `${site}${image || "/brand/og-card.png"}`;
 const ld = noindex ? null : {
   "@context": "https://schema.org",
   "@graph": [
@@ -51,13 +53,13 @@ const ld = noindex ? null : {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Save John Wayne Airport: three votes, three million of us, zero say" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@SaveJWA" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="Save John Wayne Airport: three votes, three million of us, zero say" />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="sitemap" href="/sitemap.xml" />
     {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

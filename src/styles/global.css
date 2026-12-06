@@ -592,9 +592,26 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 .x-card .follow-row{max-width:480px;margin:18px auto 0}
 
 /* John Wayne statue page (/statue) and homepage callout */
-.st-hero .wrap{padding-block:28px 44px}
-.st-hero .eyebrow{color:#8FB9D4;margin:4px 0 10px}
-.st-cta{margin-top:24px}
+.st-hero{background:#003049;color:#FDF0D5;position:relative;overflow:hidden}
+.st-hero-media{position:relative;height:min(78vh,640px)}
+.st-hero-media img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.st-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,48,73,0) 45%,rgba(0,48,73,.75) 80%,#003049 100%)}
+.st-hero-copy{position:relative;z-index:1;margin-top:-150px;padding:0 max(18px,env(safe-area-inset-left,0px)) 40px;text-align:center}
+.st-hero .eyebrow{color:#8FB9D4;margin:14px 0 10px}
+.st-hero h1{font:400 clamp(2.3rem,9vw,4.4rem)/1 var(--f-display);color:#FDF0D5;margin:0 0 16px;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.st-lede{margin:0 auto;max-width:44ch;color:#C9D9E4;font-size:1.1rem;line-height:1.55}
+.st-cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.st-hero .r-back{margin-bottom:0}
+@media (min-width:900px){
+  .st-hero{display:grid;grid-template-columns:1.15fr .85fr;min-height:min(92vh,860px)}
+  .st-hero-media{order:2;height:auto}
+  .st-hero-media img{position:absolute;inset:0;object-position:50% 25%}
+  .st-hero-media::after{background:linear-gradient(90deg,#003049 0%,rgba(0,48,73,.35) 22%,rgba(0,48,73,0) 45%)}
+  .st-hero-copy{order:1;margin:0;align-self:center;text-align:left;padding:56px 40px 56px max(40px,calc((100vw - 1180px)/2))}
+  .st-hero h1{font-size:clamp(3rem,5.2vw,5rem)}
+  .st-lede{margin:0;font-size:1.2rem}
+  .st-cta{justify-content:flex-start}
+}
 .st-ghost{background:transparent;color:#FDF0D5;border-color:#FDF0D5}
 .st-ghost:hover{background:rgba(253,240,213,.1)}
 .st-count{font:600 15px/1.4 var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:#FDF0D5;margin:18px 0 0;min-height:1.4em}
@@ -626,7 +643,9 @@ footer .wrap > div:first-child{font-family:var(--f-script)!important;font-size:1
 @media (min-width:860px){.st-sign{grid-template-columns:1fr 1.1fr}}
 @media (max-width:600px){.st-ledger li{grid-template-columns:1fr;gap:6px}}
 .statue-callout{background:#FDF0D5;border-block:1px solid #EFE6D3;padding-block:20px}
-.statue-callout .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.statue-callout .wrap{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.statue-callout .sc-img{width:96px;height:96px;flex:0 0 96px;border-radius:50%;object-fit:cover;border:3px solid #A61926;box-shadow:0 0 0 3px #FDF0D5,0 0 0 5px #003049}
+.statue-callout .sc-txt{flex:1 1 260px;display:flex;gap:16px;align-items:center}
 .statue-callout p{margin:0;max-width:60ch}
 .statue-callout b{font:400 1.2rem/1.2 var(--f-display);display:block;margin-bottom:4px;color:#003049}
 .st-story{list-style:none;margin:0 auto;padding:0;max-width:760px;position:relative}

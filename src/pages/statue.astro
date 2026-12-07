@@ -15,7 +15,9 @@ const links = {
   app: `mailto:${to}?subject=${enc(statueSubject)}&body=${enc(statueEmailBody)}`,
 };
 const pageUrl = "https://savejohnwayneairport.com/statue";
-const shareText = "The Board took John Wayne's name off our airport. Now one supervisor says his statue will be moved. Sign on to keep it where it stands:";
+const shareText = "Don't let them remove the statue. The John Wayne statue has stood at our airport since 1982, and a county supervisor says it will be moved. Sign on:";
+const igCaption = "Don't let them remove the statue. 🇺🇸\n\nThe John Wayne statue has stood at Orange County's airport since 1982. One supervisor says it can stay. Another says it will be moved. Orange County deserves a clear, public answer.\n\nAdd your name: savejohnwayneairport.com/statue\n\n#JohnWayne #SaveJWA #OrangeCounty";
+const shareImg = "/brand/statue-share-1080.jpg";
 const a = (s: { label: string; url: string }) => s;
 ---
 <Base
@@ -23,7 +25,7 @@ const a = (s: { label: string; url: string }) => s;
   description="One supervisor says the John Wayne statue at the airport can stay. Another says it will be moved. Read what's known, sign on to keep the statue where it stands, and email the Board before the Dec. 15 meeting."
   faqs={statueFaqs}
   image="/brand/og-statue.jpg"
-  imageAlt="The bronze John Wayne statue at the airport: The statue must stay"
+  imageAlt="The bronze John Wayne statue at the airport: Don't let them remove the statue"
 >
   <div class="bar"><div class="wrap">
     <a class="brand" href="/" aria-label="Save JWA home"><img src="/brand/savejwa-logo-header.svg" alt="Save JWA" width="160" height="45" /></a>
@@ -43,19 +45,75 @@ const a = (s: { label: string; url: string }) => s;
       <div class="st-hero-copy">
         <a class="r-back" href="/">&larr; Back to the homepage</a>
         <p class="eyebrow">The John Wayne statue · Since 1982</p>
-        <h1>The statue must stay.</h1>
+        <h1>Don’t let them remove the statue.</h1>
         <p class="st-lede st-lede-1">For 44 years, the John Wayne statue has stood at Orange County's airport. Our campaign seeks to preserve its legacy and its place at the airport.</p>
         <p class="st-lede">Even members of the Orange County Board of Supervisors disagree about the future of the John Wayne statue. Board Chairman Doug Chaffee has stated that the statue can remain because it is a work of art, while Vice Chair Katrina Foley has indicated that it will be moved.</p>
         <div class="st-cta">
-          <a class="btn btn-red" href="#sign">Sign on</a>
-          <a class="btn st-ghost" href="#email">Email the Board by {nextMeeting.short}</a>
-          <a class="btn st-ghost" href="#story">His story</a>
+          <a class="btn btn-red st-cta-main" href="#sign">Sign on to keep the statue</a>
         </div>
         <p class="st-count" id="st-count-hero" aria-live="polite">Loading live count</p>
       </div>
     </header>
 
-    <section id="known"><div class="wrap">
+
+    <section id="sign" class="alt"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Sign on: keep the statue at the airport</h2>
+      <p class="sub">Name and ZIP. Takes ten seconds.</p>
+      <div class="st-sign">
+        <div class="st-ask">
+          <p class="st-ask-k">Our ask to the Orange County Board of Supervisors</p>
+          <p class="st-ask-t">Commit in a public vote that the bronze John Wayne statue stays where it stands at the airport, and that it will not be moved, stored or given away without a public hearing.</p>
+          <p class="st-count st-count-dark" id="st-count" aria-live="polite">Loading live count</p>
+        </div>
+        <form class="panel st-form" id="st-form" novalidate>
+          <label for="st-name">Your name</label>
+          <input id="st-name" name="name" autocomplete="name" maxlength="60" required />
+          <label for="st-zip">ZIP code</label>
+          <input id="st-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}" maxlength="5" required />
+          <label for="st-email">Email <span class="st-opt">(optional)</span></label>
+          <input id="st-email" name="email" type="email" autocomplete="email" maxlength="120" />
+          <label class="consent"><input type="checkbox" id="st-consent" /> Email me updates about the statue and the airport name. We never sell or share your email.</label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="st-hp" aria-hidden="true" />
+          <div id="ts-st"></div>
+          <button class="btn btn-red st-submit" type="submit">Add my name</button>
+          <p class="status" id="st-status" aria-live="polite"></p>
+          <p class="st-fine">One sign-on per device. Your name and ZIP may be delivered to the Board with the sign-on list; your email is never shown or shared. Counts are people who signed on this site, not a scientific survey.</p>
+        </form>
+        <div class="panel st-done" id="st-done" hidden>
+          <h3>Thank you. You're on the list.</h3>
+          <p>Now help us reach more people. One tap posts the statue graphic to Instagram, X or Facebook.</p>
+          <a class="btn btn-red" href="#share">Post it now ↓</a>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="share"><div class="wrap">
+      <div class="rule">★</div>
+      <h2>Post it. Spread the word.</h2>
+      <p class="sub">The graphic and the words are ready. Just tap and post</p>
+      <div class="st-post">
+        <figure class="st-post-img">
+          <img src={shareImg} alt="Graphic: Don't let them remove the statue. The John Wayne statue at Orange County's airport since 1982. savejohnwayneairport.com/statue" width="1080" height="1080" loading="lazy" />
+        </figure>
+        <div class="st-post-btns">
+          <button class="btn share-ig st-big" type="button" data-share="instagram">Post to Instagram</button>
+          <p class="st-how" id="st-ig-how">On your phone, tap the button, then pick Instagram. The picture is attached and the caption is copied, so just paste it and post.</p>
+          <a class="btn btn-ink st-big" data-share="x" href={`https://x.com/intent/post?text=${enc(shareText)}&url=${enc(pageUrl + "?ref=x")}&via=${xHandle}`} target="_blank" rel="noopener">Post on X</a>
+          <a class="btn share-fb st-big" data-share="facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${enc(pageUrl + "?ref=facebook")}`} target="_blank" rel="noopener">Share on Facebook</a>
+          <div class="st-share">
+            <a class="btn btn-outline" data-share="text" href={`sms:?&body=${enc(shareText + " " + pageUrl + "?ref=text")}`}>Text a friend</a>
+            <a class="btn btn-outline" data-share="download" href={shareImg} download="save-the-john-wayne-statue.jpg">Save the picture</a>
+            <button class="btn btn-outline" type="button" data-share="caption">Copy caption</button>
+            <button class="btn btn-outline" type="button" data-share="copy">Copy link</button>
+          </div>
+          <p class="status" id="st-share-status" aria-live="polite"></p>
+        </div>
+      </div>
+      <textarea id="st-caption" class="st-hp" aria-hidden="true" tabindex="-1" readonly>{igCaption}</textarea>
+    </div></section>
+
+    <section id="known" class="alt"><div class="wrap">
       <div class="rule">★</div>
       <h2>What we know</h2>
       <p class="sub">Two supervisors, two different answers</p>
@@ -106,47 +164,6 @@ const a = (s: { label: string; url: string }) => s;
           <li>Will the public get notice and a hearing before anything happens to it?</li>
         </ul>
         <p>We are not claiming a removal has been ordered. We're asking for a clear, public answer before one is.</p>
-      </div>
-    </div></section>
-
-    <section id="sign" class="alt"><div class="wrap">
-      <div class="rule">★</div>
-      <h2>Sign on: keep the statue at the airport</h2>
-      <p class="sub">Name and ZIP. Takes ten seconds.</p>
-      <div class="st-sign">
-        <div class="st-ask">
-          <p class="st-ask-k">Our ask to the Orange County Board of Supervisors</p>
-          <p class="st-ask-t">Commit in a public vote that the bronze John Wayne statue stays where it stands at the airport, and that it will not be moved, stored or given away without a public hearing.</p>
-          <p class="st-count st-count-dark" id="st-count" aria-live="polite">Loading live count</p>
-        </div>
-        <form class="panel st-form" id="st-form" novalidate>
-          <label for="st-name">Your name</label>
-          <input id="st-name" name="name" autocomplete="name" maxlength="60" required />
-          <label for="st-zip">ZIP code</label>
-          <input id="st-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}" maxlength="5" required />
-          <label for="st-email">Email <span class="st-opt">(optional)</span></label>
-          <input id="st-email" name="email" type="email" autocomplete="email" maxlength="120" />
-          <label class="consent"><input type="checkbox" id="st-consent" /> Email me updates about the statue and the airport name. We never sell or share your email.</label>
-          <input type="text" name="website" tabindex="-1" autocomplete="off" class="st-hp" aria-hidden="true" />
-          <div id="ts-st"></div>
-          <button class="btn btn-red st-submit" type="submit">Add my name</button>
-          <p class="status" id="st-status" aria-live="polite"></p>
-          <p class="st-fine">One sign-on per device. Your name and ZIP may be delivered to the Board with the sign-on list; your email is never shown or shared. Counts are people who signed on this site, not a scientific survey.</p>
-        </form>
-        <div class="panel st-done" id="st-done" hidden>
-          <h3>Thank you. You're on the list.</h3>
-          <p>Now make it official: an email to the Board before {nextMeeting.short} goes into the public record.</p>
-          <a class="btn btn-red" href="#email">Email the Board now</a>
-          <p class="st-share-k">Then pass it on</p>
-          <div class="st-share">
-            <button class="btn share-ig" type="button" data-share="instagram">Instagram</button>
-            <a class="btn btn-outline" data-share="facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${enc(pageUrl + "?ref=facebook")}`} target="_blank" rel="noopener">Facebook</a>
-            <a class="btn btn-outline" data-share="x" href={`https://x.com/intent/post?text=${enc(shareText)}&url=${enc(pageUrl + "?ref=x")}&via=${xHandle}`} target="_blank" rel="noopener">X</a>
-            <a class="btn btn-outline" data-share="text" href={`sms:?&body=${enc(shareText + " " + pageUrl + "?ref=text")}`}>Text</a>
-            <button class="btn btn-outline" type="button" data-share="copy">Copy link</button>
-          </div>
-          <p class="status" id="st-share-status" aria-live="polite" data-share-text={shareText}></p>
-        </div>
       </div>
     </div></section>
 
@@ -344,16 +361,30 @@ const a = (s: { label: string; url: string }) => s;
       finally { btn.disabled = false; tsTok = ""; const w = window as any; if (w.turnstile && tsId) w.turnstile.reset(tsId); }
     });
 
-    // Share after signing
+    // Social posting. Instagram can't be prefilled from a web page: on phones we attach the picture through the
+    // share menu and copy the caption; on computers we save the picture and copy the caption.
     const shareStatus = document.getElementById("st-share-status")!;
-    document.querySelectorAll<HTMLElement>("[data-share]").forEach((el) => el.addEventListener("click", async () => {
-      track("statue_share_tapped", { channel: el.dataset.share });
-      if (el.dataset.share === "instagram") {
-        // Instagram has no web share link: copy the message and link, then open Instagram to paste into a Story or message.
-        try { await navigator.clipboard.writeText(`${document.querySelector<HTMLElement>("[data-share-text]")?.dataset.shareText} ${location.origin}/statue?ref=instagram`); shareStatus.textContent = "Message copied. Paste it into your Instagram Story or a message."; } catch {}
-        window.open("https://www.instagram.com/", "_blank", "noopener");
+    const caption = (document.getElementById("st-caption") as HTMLTextAreaElement).value;
+    let imgFile: File | null = null;
+    fetch("/brand/statue-share-1080.jpg").then((r) => r.blob()).then((b) => { imgFile = new File([b], "save-the-john-wayne-statue.jpg", { type: "image/jpeg" }); }).catch(() => {});
+    const canShareFile = () => !!imgFile && !!navigator.canShare && navigator.canShare({ files: [imgFile] });
+    if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById("st-ig-how")!.textContent = "On a computer, this saves the picture and copies the caption. Open Instagram, start a new post, choose the picture and paste.";
+    const copyCaption = async () => { try { await navigator.clipboard.writeText(caption); return true; } catch { return false; } };
+    const saveImage = () => { const a = document.createElement("a"); a.href = "/brand/statue-share-1080.jpg"; a.download = "save-the-john-wayne-statue.jpg"; document.body.append(a); a.click(); a.remove(); };
+    document.querySelectorAll<HTMLElement>("[data-share]").forEach((el) => el.addEventListener("click", async (e) => {
+      const ch = el.dataset.share!;
+      track("statue_share_tapped", { channel: ch });
+      if (ch === "instagram") {
+        const copied = await copyCaption();
+        if (canShareFile()) {
+          try { await navigator.share({ files: [imgFile!] }); shareStatus.textContent = copied ? "Caption copied. In Instagram, paste it, then post." : ""; return; }
+          catch (err) { if ((err as Error).name === "AbortError") return; }
+        }
+        saveImage();
+        shareStatus.textContent = copied ? "Picture saved and caption copied. Open Instagram, start a post, pick the picture and paste the caption." : "Picture saved. Open Instagram and start a post with it.";
       }
-      if (el.dataset.share === "copy") {
+      if (ch === "caption") shareStatus.textContent = (await copyCaption()) ? "Caption copied. Paste it with the picture." : caption;
+      if (ch === "copy") {
         const link = location.origin + "/statue?ref=copy";
         try { await navigator.clipboard.writeText(link); shareStatus.textContent = "Link copied. Paste it anywhere."; } catch { shareStatus.textContent = link; }
       }
